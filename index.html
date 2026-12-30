@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru" data-trail="db9392ed98"><head>
+<!DOCTYPE html><html lang="ru" data-trail="2b2550ff6c"><head>
 <meta name="description" content="Лисья тропа. Игра для изучения тибетских прилагательных. 100 пар слов, шесть режимов, иллюстрации и озвучка.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf9f1"><meta name="color-scheme" content="light">
@@ -52,7 +52,7 @@ const opening = (() => {
  const panel = document.getElementById('opening');
  const road = panel.querySelector('.loadRoad'), bar = panel.querySelector('.loadBar');
  const counter = document.getElementById('loadValue'), label = document.getElementById('loadLabel');
- const files = [{"url":"trail-0bd7a41498.css","size":936336},{"url":"modes-72ad153a90.css","size":451759}];
+ const files = [{"url":"trail-0d58e6e5e4.css","size":938168},{"url":"modes-72ad153a90.css","size":451759}];
  let shown = -1;
  function progress(n) {
   const count = Math.floor(n);
@@ -459,18 +459,27 @@ function pronounce(key){
  const promise=voice.play();
  if(promise)promise.catch(err=>{if(err.name==='AbortError')done();else failed()})
 }
+function speaksPhrase(){return R.mode===0||R.mode===4}
 function sayAfter(id){
- if(P.auto)pronounce(((R.mode===0||R.mode===4)&&daily(id)?'e':'w')+id)
+ if(P.auto)pronounce((speaksPhrase()&&daily(id)?'e':'w')+id)
+}
+function voiceHint(){
+ if(!P.auto)return 'Чтобы послушать слово или фразу, нажмите на динамик.';
+ if(R.mode===3)return 'Когда вы найдёте пару, прозвучит тибетское слово.';
+ if(R.mode===5)return 'После проверки вы услышите правильное произношение слова.';
+ return speaksPhrase()?'После ответа вы услышите всю фразу по-тибетски.':'После ответа вы услышите правильное слово по-тибетски.';
 }
 function automatic(){
- const title=P.auto?'Выключить автоозвучку':'Включить автоозвучку';
- return btn('auto',I(P.auto?'speaker':'silent')+'<span>Авто<span class="autoTail">озвучка</span></span>','auto '+(P.auto?'on':''),'aria-pressed="'+P.auto+'" aria-label="Автоозвучка после ответа" title="'+title+'"')
+ const what=speaksPhrase()?'Озвучивать фразу':'Озвучивать слово';
+ const when=R.mode===3?'в найденной паре':R.mode===5?'после проверки':'после ответа';
+ return btn('auto','<span class="track" aria-hidden="true"></span><span>'+what+'<small>'+when+'</small></span>',
+   'switch auto','role="switch" aria-checked="'+P.auto+'" aria-label="'+what+' '+when+'" title="'+voiceHint()+'"');
 }
 function voicePrefs(){
  if(!P.auto)hush();
  voice.playbackRate=P.slow?.8:1;
  const control=$('[data-do="auto"]');
- if(control){control.classList.toggle('on',P.auto);control.setAttribute('aria-pressed',String(P.auto));control.title=P.auto?'Выключить автоозвучку':'Включить автоозвучку';control.querySelector('.ico').outerHTML=I(P.auto?'speaker':'silent')}
+ if(control){control.setAttribute('aria-checked',String(P.auto));control.title=voiceHint()}
 }
 window.addEventListener('pagehide',hush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
@@ -580,8 +589,7 @@ function header(){
  btn('awards',I('medal')+'<span class="hideS">Награды</span><span class="awardCount">'+countMedals()+'</span>','plain shelf','aria-label="Награды. Открыто '+countMedals()+' из 12" title="Награды"')+
  btn('settings',I('cog'),'iconbtn','title="Настройки" aria-label="Настройки"');
  const n=base.filter(x=>P.seen.includes(x.id)).length;
- const writing=R.mode===5&&R.pick===null&&R.i<R.ids.length;
- $('#foot').innerHTML=btn('progress',I('graph')+'<span>Без подсказки <b>'+n+' из 200</b></span>','statsLink')+(writing?'':modeHelpButton());
+ $('#foot').innerHTML=btn('progress',I('graph')+'<span>Без подсказки <b>'+n+' из 200</b></span>','statsLink');
 }
 let topicTipVisible=true;
 function topicTip(){
@@ -592,12 +600,14 @@ function hideTopicTip(){
  topicTipVisible=false;
  document.querySelector('.topicTip')?.remove();
 }
+const hasWritingTabs=()=>R.mode===5&&R.pick===null&&R.i<R.ids.length;
 function progress(){
  const done=R.i>=R.ids.length, cur=R.mode===3?R.hit.length:Math.min(R.i+1,R.ids.length);
  let b=R.ids.map((id,j)=>'<b class="'+(R.marks[j]||(!done&&R.i===j?'now':''))+'"></b>').join('');
- return '<div class="stats">'+btn('topics',I('layers')+'<span>'+topicName(R.topic)+'</span>'+I('down'),'topic','aria-label="Выбрать тему. '+topicName(R.topic)+'"')+'<div class="meter"><div class="bar" aria-hidden="true">'+b+'</div><span class="number"><strong>'+cur+'</strong> / '+R.ids.length+'</span></div><div class="score" title="Верно без подсказки" aria-label="Звёзд за раунд — '+score()+'">'+sun+score()+'</div></div>';
+ const help=hasWritingTabs()?'':modeHelpButton();
+ return '<div class="stats">'+btn('topics',I('layers')+'<span>'+topicName(R.topic)+'</span>'+I('down'),'topic','aria-label="Выбрать тему. '+topicName(R.topic)+'"')+'<div class="meter"><div class="bar" aria-hidden="true">'+b+'</div><span class="number"><strong>'+cur+'</strong> / '+R.ids.length+'</span></div><div class="score" title="Верно без подсказки" aria-label="Звёзд за раунд — '+score()+'">'+sun+score()+'</div>'+help+'</div>';
 }
-const switcher=(id,label,state)=>'<label class="switch"><input type="checkbox" aria-label="'+({wy:'Вайли',big:'Увеличить тибетские буквы',auto:'Автоозвучка после ответа',slow:'Медленное произношение'}[id])+'" data-switch="'+id+'" '+(state?'checked':'')+'><span class="track"></span>'+label+'</label>';
+const switcher=(id,label,state)=>'<label class="switch"><input type="checkbox" aria-label="'+({wy:'Вайли',big:'Увеличить тибетские буквы',auto:'Озвучивать после ответа',slow:'Медленное произношение'}[id])+'" data-switch="'+id+'" '+(state?'checked':'')+'><span class="track"></span>'+label+'</label>';
 const modeOrder=[0,4,1,2,3,5];
 const howTo=[
  'Прочитайте русскую фразу и подберите к ней одно из четырёх тибетских слов.',
@@ -661,9 +671,9 @@ function guideExample(i){
 // В разделе «Написание» справка относится к трём вкладкам над полем ответа.
 const penHelpTitle='О режимах раздела «Написание»';
 function modeHelpButton(){
- const writing=R.mode===5;
+ const writing=hasWritingTabs();
  return btn('modeInfo',I('book')+(writing?penHelpTitle:'О режимах'),'modeInfo'+(writing?' penHelpLink':''),
-   'aria-haspopup="dialog" aria-label="'+(writing?penHelpTitle:'О режимах игры. '+modes[R.mode])+'"');
+   'aria-haspopup="dialog" aria-label="'+(R.mode===5?penHelpTitle:'О режимах игры. '+modes[R.mode])+'"');
 }
 function penHelpExample(word){
  const sample=[...word.t].map(c=>{
@@ -915,14 +925,14 @@ function item(t,label,icon){
  return btn('topic-'+t,'<span class="index">'+icon+'</span><span>'+label+'<small class="muted">'+txt+'</small></span>','topicitem '+(P.topic===t?'active':'')+(!list.length?' lock':''));
 }
 function settings(){
- show('Настройки','<div class="opt"><span>Автоозвучка<small>Произносить фразу или слово после ответа</small></span>'+switcher('auto','',P.auto)+'</div><div class="opt"><span>Медленнее<small>Скорость речи 0,8×</small></span>'+switcher('slow','',P.slow)+'</div><div class="opt"><span>Показывать Вайли<small>Тибетское написание латиницей</small></span>'+switcher('wy','',P.wy)+'</div><div class="opt"><span>Крупный тибетский текст<small>Увеличить буквы на карточках</small></span>'+switcher('big','',P.big)+'</div><div class="wrapbtns">'+btn('progress',I('graph')+'Мой прогресс','pill')+btn('awards',I('medal')+'Награды','pill')+btn('about',I('info')+'Об игре','pill')+'</div><p>Нажмите на динамик, чтобы послушать слово или фразу. Можно слушать сколько угодно раз. Это не считается подсказкой.</p><h3>О режимах игры</h3>'+modeGuide()+'<p>Клавиши 1–4 выбирают ответ. Пробел или Enter открывают следующий вопрос. В режиме «Написание» Enter проверяет введённое слово. Клавиша Esc закрывает окно.</p><p>Нажмите на звёздочку рядом со словом, чтобы добавить его в избранное.</p>','settings');
+ show('Настройки','<div class="opt"><span>Озвучивать после ответа<small>Сразу после ответа вы услышите слово или фразу по-тибетски. Если отключить эту настройку, динамик всё равно будет работать.</small></span>'+switcher('auto','',P.auto)+'</div><div class="opt"><span>Медленнее<small>Скорость речи 0,8×</small></span>'+switcher('slow','',P.slow)+'</div><div class="opt"><span>Показывать Вайли<small>Тибетское написание латиницей</small></span>'+switcher('wy','',P.wy)+'</div><div class="opt"><span>Крупный тибетский текст<small>Увеличить буквы на карточках</small></span>'+switcher('big','',P.big)+'</div><div class="wrapbtns">'+btn('progress',I('graph')+'Мой прогресс','pill')+btn('awards',I('medal')+'Награды','pill')+btn('about',I('info')+'Об игре','pill')+'</div><p>Нажмите на динамик, чтобы послушать слово или фразу. Можно слушать сколько угодно раз. Это не считается подсказкой.</p><h3>О режимах игры</h3>'+modeGuide()+'<p>Клавиши 1–4 выбирают ответ. Пробел или Enter открывают следующий вопрос. В режиме «Написание» Enter проверяет введённое слово. Клавиша Esc закрывает окно.</p><p>Нажмите на звёздочку рядом со словом, чтобы добавить его в избранное.</p>','settings');
 }
 function progressDialog(){
  const n=base.filter(a=>P.seen.includes(a.id)).length;
  show('Мой прогресс','<div class="opt">Мои награды'+btn('awards',I('medal')+countMedals()+' из 12'+I('next'),'plain shelf')+'</div><h3>Верно без подсказки</h3><div class="opt">Слова в парах <b>'+n+' / 200</b></div><p>Ошибка или подсказка возвращает слово в повторение до следующего самостоятельного ответа.</p><div class="topicbox">'+item('err','Повторить ошибки',I('review'))+item('save','Избранное',I('star'))+'</div><p>'+(storageOK?'Место в раунде и результаты сохраняются в этом браузере для этой игры.':'Браузер ограничил локальное сохранение. В этой вкладке всё работает до её закрытия.')+'</p><div class="wrapbtns">'+btn('topics',I('layers')+'Все темы','primary')+btn('reset','Сбросить результаты','subtle')+'</div>','progress');
 }
 function about(){
- show('Об игре','<h3>Лисья тропа</h3><p>Учите слова парами и сравнивайте рисунки. В десяти темах вас ждут 200 слов и выражений, 100 пар и 12 наград.</p><h3>Одно слово, три ситуации</h3><p>Сравните '+inline('དེབ་མཐུག་པོ')+' «толстая книга», '+inline('མི་ཤ་རྒྱགས་པ')+' «полный человек» и '+inline('ཐག་པ་སྦོམ་པོ')+' «толстая верёвка». Выбор слова зависит от того, что вы описываете.</p><h3>Как слушать</h3><p>Нажмите на динамик у слова или фразы. В игре звучит синтезированная тибетская речь, лхасский вариант. В настройках можно замедлить произношение и отключить автоозвучку. Вайли передаёт написание латинскими буквами.</p><div class="wrapbtns">'+btn('dictionary',I('book')+'Словарь','primary')+btn('settings',I('cog')+'Настройки','pill')+'</div>','about')
+ show('Об игре','<h3>Лисья тропа</h3><p>Учите слова парами и сравнивайте рисунки. В десяти темах вас ждут 200 слов и выражений, 100 пар и 12 наград.</p><h3>Одно слово, три ситуации</h3><p>Сравните '+inline('དེབ་མཐུག་པོ')+' «толстая книга», '+inline('མི་ཤ་རྒྱགས་པ')+' «полный человек» и '+inline('ཐག་པ་སྦོམ་པོ')+' «толстая верёвка». Выбор слова зависит от того, что вы описываете.</p><h3>Как слушать</h3><p>Нажмите на динамик у слова или фразы. В игре звучит синтезированная тибетская речь, лхасский вариант. В настройках можно замедлить речь и отключить озвучивание после ответа. Вайли передаёт написание латинскими буквами.</p><div class="wrapbtns">'+btn('dictionary',I('book')+'Словарь','primary')+btn('settings',I('cog')+'Настройки','pill')+'</div>','about')
 }
 function emptySet(t){
  const fav=t==='save';
@@ -1139,7 +1149,7 @@ const actions={
  dictionary:()=>dictionary(),
  useSet:()=>{const v=dictState;chooseTopic(v.tab==='pair'?(v.filter==='all'?'all':Number(v.filter)):v.tab)},
  errors:()=>P.err.length?(closeDialog(),start('err',P.mode===5?5:0)):emptySet('err'),
- next,hint:doHint,auto:()=>{P.auto=!P.auto;persist();voicePrefs()},
+ next,hint:doHint,auto:()=>{P.auto=!P.auto;persist();voicePrefs();toast(voiceHint())},
  more:()=>start(R.topic,R.mode,null,R.ids),
  again:()=>{start(R.topic,R.mode,shuffle(R.ids))},
  retry:()=>{const ids=R.ids.filter(i=>P.err.includes(i));if(ids.length)start('err',R.mode===3&&ids.length===1?0:R.mode,shuffle(ids))},
