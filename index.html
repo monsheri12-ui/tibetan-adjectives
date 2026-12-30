@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru" data-trail="d5ace4d182"><head>
+<!DOCTYPE html><html lang="ru" data-trail="db9392ed98"><head>
 <meta name="description" content="Лисья тропа. Игра для изучения тибетских прилагательных. 100 пар слов, шесть режимов, иллюстрации и озвучка.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf9f1"><meta name="color-scheme" content="light">
@@ -52,7 +52,7 @@ const opening = (() => {
  const panel = document.getElementById('opening');
  const road = panel.querySelector('.loadRoad'), bar = panel.querySelector('.loadBar');
  const counter = document.getElementById('loadValue'), label = document.getElementById('loadLabel');
- const files = [{"url":"trail-26fdfd627d.css","size":931415},{"url":"modes-72ad153a90.css","size":451759}];
+ const files = [{"url":"trail-0bd7a41498.css","size":936336},{"url":"modes-72ad153a90.css","size":451759}];
  let shown = -1;
  function progress(n) {
   const count = Math.floor(n);
@@ -174,7 +174,7 @@ const opening = (() => {
     <span aria-hidden="true"></span>
     <button type="button" data-do="write"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5.3-1.3L20 8a3.75 3.75 0 0 0-5.3-5.3L4.1 14.4zM13 5l5.5 5.5M4.6 14.8l4.6 4.1"/></svg>Написание</button>
     <span aria-hidden="true"></span>
-    <button type="button" data-do="how"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2v15"/></svg>Как играть</button>
+    <button type="button" data-do="how"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2v15"/></svg>О режимах</button>
    </nav>
   </div>
   <div id="replayMenu" role="group" aria-labelledby="replayTitle" aria-describedby="keepWins" hidden>
@@ -575,11 +575,13 @@ function score(){return R.marks.filter(x=>x==='yes').length}
 function prefs(){document.body.classList.toggle('noWy',!P.wy);document.body.classList.toggle('zoom',P.big)}
 function header(){
  $('#nav').innerHTML=btn('dictionary',I('book')+'<span class="hideS">Словарь</span>','plain','title="Словарь" aria-label="Словарь"')+
+ btn('about',I('info')+'<span class="hideS">Об игре</span>','plain aboutGame','title="Об игре" aria-label="Об игре"')+
  btn('errors',I('review')+'<span class="hideS">Повторить</span><span class="tag '+(P.err.length?'warm':'')+'">'+P.err.length+'</span>','plain','title="Повторить ошибки" aria-label="Повторить ошибки, '+P.err.length+'"')+
  btn('awards',I('medal')+'<span class="hideS">Награды</span><span class="awardCount">'+countMedals()+'</span>','plain shelf','aria-label="Награды. Открыто '+countMedals()+' из 12" title="Награды"')+
  btn('settings',I('cog'),'iconbtn','title="Настройки" aria-label="Настройки"');
  const n=base.filter(x=>P.seen.includes(x.id)).length;
- $('#foot').innerHTML=btn('progress',I('graph')+'<span>Без подсказки <b>'+n+' из 200</b></span>','statsLink')+btn('modeInfo',I('guide')+'Как играть','modeInfo','aria-label="Как играть. Режим '+modes[R.mode]+'"')+btn('about',I('info')+'<span>Об игре</span>','','aria-label="Об игре" title="Об игре"');
+ const writing=R.mode===5&&R.pick===null&&R.i<R.ids.length;
+ $('#foot').innerHTML=btn('progress',I('graph')+'<span>Без подсказки <b>'+n+' из 200</b></span>','statsLink')+(writing?'':modeHelpButton());
 }
 let topicTipVisible=true;
 function topicTip(){
@@ -610,7 +612,7 @@ function modeGuide(){
  const available=validModes(R.topic);
  return '<div class="modeGuide">'+modeOrder.map(i=>{
    const title=modes[i],canPlay=available.includes(i);
-   const detail=i===5?'Как писать':'Пример';
+   const detail=i===5?'Три режима':'Пример';
    const play=!canPlay?(i===3?'Нужно 2 слова':'Нет антонимов'):(!gameArea.hidden&&R.mode===i?'К игре':'Играть');
    const example=btn('explain-'+i,'<span>'+detail+'</span>'+I('down'),'lessonOpen',
      'aria-expanded="false" aria-controls="sample-'+i+'" aria-label="'+detail+' · '+title+'"');
@@ -654,12 +656,37 @@ function guideExample(i){
    return '<p>Нажимайте по одной карточке в каждом столбце, пока не найдёте все пары. Повторное нажатие отменяет выбор.</p>'+
      row(id)+row(mate(id));
  }
- const word=entry(inUse(10)?8:10);
- return '<div class="lessonWord">'+row(word.id)+'</div><dl class="inputGuide">'+
-  '<div><dt>По буквам</dt><dd>Соберите слово из предложенных букв и знаков. Между слогами нажимайте «Цег».</dd></div>'+
-  '<div><dt>Клавиатура</dt><dd>Выбирайте буквы из всего алфавита. Набирайте сочетание сверху вниз, затем добавляйте огласовку. Порядок нажатий покажет кнопка «Как печатать?».</dd></div>'+
-  '<div><dt>С устройства</dt><dd>Печатайте по-тибетски или латиницей по Вайли. В Вайли разделяйте слоги пробелом, как в слове <strong lang="en">'+esc(word.w)+'</strong>.</dd></div></dl>'+
-  '<div class="lessonLamp">'+I('lamp')+'<span>«Подсказка» на экранной клавиатуре подсвечивает клавиши по очереди. Нажмите «Для всех слов», чтобы сохранить подсветку, или «Выключить», чтобы писать самостоятельно.</span></div>';
+ return penHelpExample(entry(inUse(10)?20:10));
+}
+// В разделе «Написание» справка относится к трём вкладкам над полем ответа.
+const penHelpTitle='О режимах раздела «Написание»';
+function modeHelpButton(){
+ const writing=R.mode===5;
+ return btn('modeInfo',I('book')+(writing?penHelpTitle:'О режимах'),'modeInfo'+(writing?' penHelpLink':''),
+   'aria-haspopup="dialog" aria-label="'+(writing?penHelpTitle:'О режимах игры. '+modes[R.mode])+'"');
+}
+function penHelpExample(word){
+ const sample=[...word.t].map(c=>{
+   const stop=c===separator,vowel=isVowel(c);
+   return '<span class="sampleKey'+(stop?' sampleStop':vowel?' sampleVowel':'')+'">'+
+     tib((vowel?'◌':'')+c)+(stop?'Цег':vowel?vowelNames[vowelSigns.indexOf(c)]:'')+'</span>';
+ }).join('');
+ const group=(title,body)=>'<div><dt>'+title+'</dt><dd>'+body+'</dd></div>';
+ const wordLine='<div class="wordSample">'+modePic(5)+'<div><span class="exampleName">Пример</span><div class="wordPair">'+
+     tib(word.t)+'<span>'+esc(word.r)+'</span></div></div>'+speaker(word,'w')+'</div>';
+ return wordLine+'<dl class="inputGuide">'+
+   group('По буквам','Соберите слово из предложенных букв и знаков. Между слогами нажимайте «Цег».'+
+     '<div class="sampleSequence" role="group" aria-label="Порядок нажатий">'+sample+'</div>')+
+   group('Клавиатура','На экране весь тибетский алфавит. Если буквы стоят одна под другой, набирайте их сверху вниз. Затем добавьте огласовку.'+
+     '<div class="lessonLamp">'+I('lamp')+'<span>«Подсказка» подсветит следующую клавишу. Для постоянной подсветки включите «Для всех слов». Чтобы продолжить без неё, нажмите «Выключить».</span></div>')+
+   group('С устройства','Печатайте на своей клавиатуре по-тибетски или латиницей по Вайли. В Вайли ставьте пробел между слогами.'+
+     '<div class="sampleForms"><span class="bo" lang="bo">'+esc(word.t)+'</span><span lang="en">'+esc(word.w)+'</span></div>')+
+   '</dl>';
+}
+function showPenHelp(){
+ const back=btn('guide-5','К игре','lessonLink','aria-label="К игре"');
+ show(penHelpTitle,'<section id="sample-5" class="lessonExample">'+guideExample(5)+'</section>'+
+   '<div class="penHelpEnd"><span>Набрав слово, нажмите «Проверить».</span>'+back+'</div>','penHelp');
 }
 function explainMode(i,focus=false){
  const toggle=modal.querySelector('[data-do="explain-'+i+'"]');
@@ -888,7 +915,7 @@ function item(t,label,icon){
  return btn('topic-'+t,'<span class="index">'+icon+'</span><span>'+label+'<small class="muted">'+txt+'</small></span>','topicitem '+(P.topic===t?'active':'')+(!list.length?' lock':''));
 }
 function settings(){
- show('Настройки','<div class="opt"><span>Автоозвучка<small>Произносить фразу или слово после ответа</small></span>'+switcher('auto','',P.auto)+'</div><div class="opt"><span>Медленнее<small>Скорость речи 0,8×</small></span>'+switcher('slow','',P.slow)+'</div><div class="opt"><span>Показывать Вайли<small>Тибетское написание латиницей</small></span>'+switcher('wy','',P.wy)+'</div><div class="opt"><span>Крупный тибетский текст<small>Увеличить буквы на карточках</small></span>'+switcher('big','',P.big)+'</div><div class="wrapbtns">'+btn('progress',I('graph')+'Мой прогресс','pill')+btn('awards',I('medal')+'Награды','pill')+btn('about',I('info')+'Об игре','pill')+'</div><p>Нажмите на динамик, чтобы послушать слово или фразу. Можно слушать сколько угодно раз. Это не считается подсказкой.</p><h3>Как играть</h3>'+modeGuide()+'<p>Клавиши 1–4 выбирают ответ. Пробел или Enter открывают следующий вопрос. В режиме «Написание» Enter проверяет введённое слово. Клавиша Esc закрывает окно.</p><p>Нажмите на звёздочку рядом со словом, чтобы добавить его в избранное.</p>','settings');
+ show('Настройки','<div class="opt"><span>Автоозвучка<small>Произносить фразу или слово после ответа</small></span>'+switcher('auto','',P.auto)+'</div><div class="opt"><span>Медленнее<small>Скорость речи 0,8×</small></span>'+switcher('slow','',P.slow)+'</div><div class="opt"><span>Показывать Вайли<small>Тибетское написание латиницей</small></span>'+switcher('wy','',P.wy)+'</div><div class="opt"><span>Крупный тибетский текст<small>Увеличить буквы на карточках</small></span>'+switcher('big','',P.big)+'</div><div class="wrapbtns">'+btn('progress',I('graph')+'Мой прогресс','pill')+btn('awards',I('medal')+'Награды','pill')+btn('about',I('info')+'Об игре','pill')+'</div><p>Нажмите на динамик, чтобы послушать слово или фразу. Можно слушать сколько угодно раз. Это не считается подсказкой.</p><h3>О режимах игры</h3>'+modeGuide()+'<p>Клавиши 1–4 выбирают ответ. Пробел или Enter открывают следующий вопрос. В режиме «Написание» Enter проверяет введённое слово. Клавиша Esc закрывает окно.</p><p>Нажмите на звёздочку рядом со словом, чтобы добавить его в избранное.</p>','settings');
 }
 function progressDialog(){
  const n=base.filter(a=>P.seen.includes(a.id)).length;
@@ -1088,7 +1115,8 @@ function enterTrail(){
  if(!storageOK)toast('Запоминание прогресса отключено в браузере');
 }
 function trailGuide(current=false){
- show('Как играть','<p>Нажмите на название режима, чтобы увидеть пример. Кнопка «Играть» откроет задание.</p>'+modeGuide()+'<p>Нажимайте на динамик, чтобы слушать слова и фразы. За верный ответ с первой попытки без подсказки вы получаете звезду. После ошибки или подсказки слово можно повторить в конце раунда.</p><p>Нажмите на название темы над заданием, чтобы открыть книгу и выбрать другую тему. Числа рядом с названием показывают, на сколько слов вы ответили верно без подсказки.</p><p>Чтобы вернуться на стартовый экран, нажмите на лисёнка вверху. Место в раунде сохранится. Кнопка «Начать заново» позволяет повторить раунд или вернуться к первой теме. Награды и избранное сохранятся.</p>','instructions');
+ if(current&&R.mode===5)return showPenHelp();
+ show('О режимах игры','<p>Нажмите на название режима, чтобы увидеть пример. Кнопка «Играть» откроет задание.</p>'+modeGuide()+'<p>Нажимайте на динамик, чтобы слушать слова и фразы. За верный ответ с первой попытки без подсказки вы получаете звезду. После ошибки или подсказки слово можно повторить в конце раунда.</p><p>Нажмите на название темы над заданием, чтобы открыть книгу и выбрать другую тему. Числа рядом с названием показывают, на сколько слов вы ответили верно без подсказки.</p><p>Чтобы вернуться на стартовый экран, нажмите на лисёнка вверху. Место в раунде сохранится. Кнопка «Начать заново» позволяет повторить раунд или вернуться к первой теме. Награды и избранное сохранятся.</p>','instructions');
  if(current)explainMode(R.mode,true);
 }
 function prepareCover(art){
@@ -1451,7 +1479,7 @@ function penBook(){
   '<div class="penPad"><div class="penBase" style="--columns:'+cols+'">'+[...s.letters].map(penKey).join('')+'</div><div class="penMarks">'+[...vowelSigns,separator].map(penKey).join('')+'</div></div>';
  const extra=wholeBoard()?btn('pen-demo',I('play')+'Как печатать?','startKeys')+
    btn('pen-every','<span class="track"></span>Для всех слов','switch guideAll','role="switch" aria-checked="false" title="Подсвечивать клавиши и в следующих словах"'):'';
- return '<div class="penTabs" role="group" aria-label="Способ ввода">'+tabs+'</div>'+
+ return modeHelpButton()+'<div class="penTabs" role="group" aria-label="Способ ввода">'+tabs+'</div>'+
   '<div class="penField">'+field+btn('pen-back',I('eraser'),'penErase','aria-label="Стереть последний знак" title="Стереть последний знак"')+'</div>'+
   '<div class="penNotice"><div id="penNote" role="status" aria-live="polite"></div>'+extra+'</div>'+board+
   '<div class="penActions">'+btn('pen-hint',I('lamp')+'<span>Подсказка</span>','penHint','title="Подставить следующий знак"')+
