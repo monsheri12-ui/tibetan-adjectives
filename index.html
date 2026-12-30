@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru" data-trail="62d1b33fbf"><head>
+<!DOCTYPE html><html lang="ru" data-trail="bb1172bd31"><head>
 <meta name="description" content="Лисья тропа. Игра для изучения тибетских прилагательных. 100 пар слов, шесть режимов, иллюстрации и озвучка.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf9f1"><meta name="color-scheme" content="light">
@@ -608,21 +608,22 @@ function progress(){
  return '<div class="stats">'+btn('topics',I('layers')+'<span>'+topicName(R.topic)+'</span>'+I('down'),'topic','aria-label="Выбрать тему. '+topicName(R.topic)+'"')+'<div class="meter"><div class="bar" aria-hidden="true">'+b+'</div><span class="number"><strong>'+cur+'</strong> / '+R.ids.length+'</span></div><div class="score" title="Верно без подсказки" aria-label="Звёзд за раунд — '+score()+'">'+sun+score()+'</div>'+help+'</div>';
 }
 const wyTitle='Показывать транслитерацию Вайли';
-const wyExplanation='Под тибетским словом появится его запись латинскими буквами.';
+const wyMeaning='Транслитерация Вайли показывает, как пишется тибетское слово, а не как оно произносится.';
+const wyExplanation=wyMeaning+' Под словом появится запись латинскими буквами.';
 function wylieOption(){
  // Пример не раскрывает ответ на текущее задание.
  const ids=R.mode===3?R.ids:[R.ids[R.i]];
  const sample=entry([10,20,60,8,24,36].find(i=>!ids.includes(i)&&!ids.includes(mate(i))));
  return '<div class="opt wyOption"><div class="wyHead"><strong>'+wyTitle+'</strong>'+switcher('wy','',P.wy)+'</div>'+
-   '<small id="wyExplanation">'+wyExplanation+' Нажмите на динамик, чтобы услышать произношение.</small>'+
+   '<small id="wyExplanation">'+wyExplanation+' Чтобы послушать слово, нажмите на динамик.</small>'+
    '<div class="wySample"><div>'+tib(sample.t)+wy(sample)+'</div><span>'+esc(sample.r)+'</span>'+speaker(sample)+'</div></div>';
 }
 function wylieStatus(){
  if(!P.wy)return 'Подписи латиницей скрыты.';
  if(hasWritingTabs())return 'После проверки под словом появится его запись латиницей.';
- return 'Под тибетскими словами видна запись латинскими буквами.';
+ return 'Вайли показывает, как пишется слово, а не как оно произносится.';
 }
-const switcher=(id,label,state)=>'<label class="switch"'+(id==='wy'?' title="'+wyExplanation+'"':'')+'><input type="checkbox" '+(id==='wy'&&!label?'aria-describedby="wyExplanation" ':'')+'aria-label="'+({wy:wyTitle,big:'Увеличить тибетские буквы',auto:'Озвучивать после ответа',slow:'Медленное произношение'}[id])+'" data-switch="'+id+'" '+(state?'checked':'')+'><span class="track"></span>'+label+'</label>';
+const switcher=(id,label,state)=>'<label class="switch"'+(id==='wy'?' title="'+wyExplanation+'"':'')+'><input type="checkbox" '+(id==='wy'?(label?'aria-description="'+wyExplanation+'" ':'aria-describedby="wyExplanation" '):'')+'aria-label="'+({wy:wyTitle,big:'Увеличить тибетские буквы',auto:'Озвучивать после ответа',slow:'Медленное произношение'}[id])+'" data-switch="'+id+'" '+(state?'checked':'')+'><span class="track"></span>'+label+'</label>';
 const modeOrder=[0,4,1,2,3,5];
 const howTo=[
  'Прочитайте русскую фразу и подберите к ней одно из четырёх тибетских слов.',
@@ -704,7 +705,7 @@ function penHelpExample(word){
      '<div class="sampleSequence" role="group" aria-label="Порядок нажатий">'+sample+'</div>')+
    group('Клавиатура','На экране весь тибетский алфавит. Если буквы стоят одна под другой, набирайте их сверху вниз. Затем добавьте огласовку.'+
      '<div class="lessonLamp">'+I('lamp')+'<span>«Подсказка» подсветит следующую клавишу. Для постоянной подсветки включите «Для всех слов». Чтобы продолжить без неё, нажмите «Выключить».</span></div>')+
-   group('С устройства','Печатайте на своей клавиатуре по-тибетски или латиницей по Вайли. В Вайли ставьте пробел между слогами.'+
+   group('С устройства','Печатайте по-тибетски или латиницей по Вайли. '+wyMeaning+' При вводе латиницей разделяйте слоги пробелом.'+
      '<div class="sampleForms"><span class="bo" lang="bo">'+esc(word.t)+'</span><span lang="en">'+esc(word.w)+'</span></div>')+
    '</dl>';
 }
@@ -947,7 +948,7 @@ function progressDialog(){
  show('Мой прогресс','<div class="opt">Мои награды'+btn('awards',I('medal')+countMedals()+' из 12'+I('next'),'plain shelf')+'</div><h3>Верно без подсказки</h3><div class="opt">Слова в парах <b>'+n+' / 200</b></div><p>Ошибка или подсказка возвращает слово в повторение до следующего самостоятельного ответа.</p><div class="topicbox">'+item('err','Повторить ошибки',I('review'))+item('save','Избранное',I('star'))+'</div><p>'+(storageOK?'Место в раунде и результаты сохраняются в этом браузере для этой игры.':'Браузер ограничил локальное сохранение. В этой вкладке всё работает до её закрытия.')+'</p><div class="wrapbtns">'+btn('topics',I('layers')+'Все темы','primary')+btn('reset','Сбросить результаты','subtle')+'</div>','progress');
 }
 function about(){
- show('Об игре','<h3>Лисья тропа</h3><p>Учите слова парами и сравнивайте рисунки. В десяти темах вас ждут 200 слов и выражений, 100 пар и 12 наград.</p><h3>Одно слово, три ситуации</h3><p>Сравните '+inline('དེབ་མཐུག་པོ')+' «толстая книга», '+inline('མི་ཤ་རྒྱགས་པ')+' «полный человек» и '+inline('ཐག་པ་སྦོམ་པོ')+' «толстая верёвка». Выбор слова зависит от того, что вы описываете.</p><h3>Как слушать</h3><p>Нажмите на динамик у слова или фразы. В игре звучит синтезированная тибетская речь, лхасский вариант. В настройках можно замедлить речь и отключить озвучивание после ответа.</p><h3>Что такое Вайли</h3><p>Это система записи тибетских слов латинскими буквами. Она передаёт написание слова. Включите «Показывать транслитерацию Вайли», чтобы видеть эту запись под тибетским текстом.</p><div class="wrapbtns">'+btn('dictionary',I('book')+'Словарь','primary')+btn('settings',I('cog')+'Настройки','pill')+'</div>','about')
+ show('Об игре','<h3>Лисья тропа</h3><p>Учите слова парами и сравнивайте рисунки. В десяти темах вас ждут 200 слов и выражений, 100 пар и 12 наград.</p><h3>Одно слово, три ситуации</h3><p>Сравните '+inline('དེབ་མཐུག་པོ')+' «толстая книга», '+inline('མི་ཤ་རྒྱགས་པ')+' «полный человек» и '+inline('ཐག་པ་སྦོམ་པོ')+' «толстая верёвка». Выбор слова зависит от того, что вы описываете.</p><h3>Как слушать</h3><p>Нажмите на динамик у слова или фразы. В игре звучит синтезированная тибетская речь, лхасский вариант. В настройках можно замедлить речь и отключить озвучивание после ответа.</p><h3>Что такое Вайли</h3><p>'+wyMeaning+' Включите «'+wyTitle+'», чтобы видеть запись латинскими буквами под тибетским текстом. Чтобы послушать слово, нажмите на динамик.</p><div class="wrapbtns">'+btn('dictionary',I('book')+'Словарь','primary')+btn('settings',I('cog')+'Настройки','pill')+'</div>','about')
 }
 function emptySet(t){
  const fav=t==='save';
