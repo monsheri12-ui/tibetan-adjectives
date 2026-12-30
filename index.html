@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru" data-trail="209cc385f8"><head>
+<!DOCTYPE html><html lang="ru" data-trail="a880a4b0fe"><head>
 <meta name="description" content="Лисья тропа. Игра для изучения тибетских прилагательных. 100 пар слов, пять режимов, иллюстрации и озвучка.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf9f1"><meta name="color-scheme" content="light">
@@ -52,7 +52,7 @@ const opening = (() => {
  const panel = document.getElementById('opening');
  const road = panel.querySelector('.loadRoad'), bar = panel.querySelector('.loadBar');
  const counter = document.getElementById('loadValue'), label = document.getElementById('loadLabel');
- const files = [{"url":"trail-a8a3e0070d.css","size":788612},{"url":"modes-21e59d2bd9.css","size":367939}];
+ const files = [{"url":"trail-be4a58dc13.css","size":805782},{"url":"modes-21e59d2bd9.css","size":367939}];
  let shown = -1;
  function progress(n) {
   const count = Math.floor(n);
@@ -150,16 +150,74 @@ const opening = (() => {
   <div id="bookName" role="heading" aria-level="1">Лисья тропа</div>
   <p class="coverSub">Тибетские прилагательные</p>
   <div class="binding" aria-hidden="true"><i></i></div>
-  <button type="button" class="enterTrail" id="enterTrail" data-do="enter">
-   <svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" d="M5 4c0-2 1.8-3 3.8-1.8l14.4 8.5c1.9 1.1 1.9 3.5 0 4.6L8.8 23.8C6.8 25 5 24 5 22Z"/></svg>
-   <span>Начать игру</span>
-  </button>
-  <div id="bookmark" hidden></div>
-  <nav class="openingNav" aria-label="Меню игры">
-    <button type="button" data-do="pickTopic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Выбрать тему</button>
+  <div id="coverMenu">
+   <div class="startPair">
+    <button type="button" class="enterTrail" id="enterTrail" data-do="enter">
+     <svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" d="M5 4c0-2 1.8-3 3.8-1.8l14.4 8.5c1.9 1.1 1.9 3.5 0 4.6L8.8 23.8C6.8 25 5 24 5 22Z"/></svg>
+     <span>Начать игру</span>
+    </button>
+    <button type="button" class="beginAgain" id="beginAgain" data-do="beginAgain" aria-controls="replayMenu" hidden>
+     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.6 8.6 0 1 1 .6 6.1M4 4v6h6"/></svg>Начать заново
+    </button>
+   </div>
+   <div id="bookmark" hidden></div>
+   <nav class="openingNav" aria-label="Меню игры">
+    <button type="button" data-do="pickTopic" aria-controls="contents"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Выбрать тему</button>
     <span aria-hidden="true"></span>
     <button type="button" data-do="how"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2v15"/></svg>Как играть</button>
-  </nav>
+   </nav>
+  </div>
+  <div id="replayMenu" role="group" aria-labelledby="replayTitle" aria-describedby="keepWins" hidden>
+   <h2 tabindex="-1" id="replayTitle">С чего начать?</h2>
+   <div class="startPair">
+    <button type="button" data-do="repeatRound" class="restartHere">Повторить раунд</button>
+    <button type="button" data-do="firstLesson" class="restartBook">С первой темы</button>
+   </div>
+   <p id="keepWins">Изученные слова, награды и избранное сохранятся.</p>
+   <button type="button" class="replayBack" data-do="cancelRestart">Отмена</button>
+  </div>
+ </div>
+</section>
+<section id="contents" aria-labelledby="contentsTitle" hidden>
+ <div class="folioInner">
+  <header class="folioTop">
+   <button type="button" data-do="chapterBack" class="folioBack">
+    <svg aria-hidden="true" viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M30 11H2m10-9L2 11l10 9"/></svg>Назад
+   </button>
+   <h1 id="contentsTitle" tabindex="-1">Выберите тему</h1>
+   <p id="mastered"></p>
+  </header>
+  <div class="bookView" tabindex="-1">
+   <div class="folioBook">
+    <svg class="bindingArt" viewBox="0 0 1200 660" preserveAspectRatio="none" aria-hidden="true">
+     <defs>
+      <linearGradient id="boards"><stop stop-color="#6e2919"/><stop offset=".008" stop-color="#be5427"/><stop offset=".03" stop-color="#913115"/><stop offset=".45" stop-color="#a5411d"/><stop offset=".499" stop-color="#581b0c"/><stop offset=".53" stop-color="#b84219"/><stop offset=".99" stop-color="#a54020"/><stop offset="1" stop-color="#652310"/></linearGradient>
+      <linearGradient id="gilt"><stop stop-color="#9d6433"/><stop offset=".13" stop-color="#e7ac5b"/><stop offset=".4" stop-color="#edcc88"/><stop offset=".499" stop-color="#815026"/><stop offset=".62" stop-color="#edc68c"/><stop offset=".96" stop-color="#e5aa5d"/><stop offset="1" stop-color="#9f632f"/></linearGradient>
+      <linearGradient id="crease"><stop stop-color="#632c11" stop-opacity=".2"/><stop offset=".012" stop-color="#bc8e3f" stop-opacity=".045"/><stop offset=".09" stop-color="#fff" stop-opacity="0"/><stop offset=".38" stop-color="#fffdf3" stop-opacity=".12"/><stop offset=".466" stop-color="#94581c" stop-opacity=".07"/><stop offset=".491" stop-color="#602c03" stop-opacity=".22"/><stop offset=".499" stop-color="#341708" stop-opacity=".43"/><stop offset=".501" stop-color="#341708" stop-opacity=".42"/><stop offset=".509" stop-color="#723e0a" stop-opacity=".19"/><stop offset=".56" stop-color="#b8843f" stop-opacity=".035"/><stop offset=".67" stop-color="#fff" stop-opacity=".11"/><stop offset=".96" stop-color="#fff" stop-opacity="0"/><stop offset=".993" stop-color="#bf8743" stop-opacity=".09"/><stop offset="1" stop-color="#693010" stop-opacity=".21"/></linearGradient>
+      <path id="paperContour" d="M23 18Q25 12 33 12C203 11 450 -8 600 26C750 -8 997 11 1167 12Q1175 12 1177 18L1177 618Q1177 627 1168 627C947 627 725 610 600 641C475 610 253 627 32 627Q23 627 23 618Z"/>
+      <clipPath id="paperOutline"><use href="#paperContour"/></clipPath>
+     </defs>
+     <path fill="url(#boards)" stroke="#61230f" stroke-width="3" d="M3 43Q3 22 22 22H1178Q1197 22 1197 43V624Q1197 646 1177 646H658Q646 646 638 656H562Q554 646 542 646H23Q3 646 3 624Z"/>
+     <path d="M11 49Q11 29 28 29H1172Q1189 29 1189 49V618Q1189 639 1172 639H28Q11 639 11 618Z" stroke="#f1b458" fill="none" stroke-width="2"/>
+     <path d="M16 32H1184V627Q1184 636 1173 636C955 635 748 624 600 650C452 624 245 635 27 636Q16 636 16 627Z" fill="url(#gilt)"/>
+     <use href="#paperContour" transform="translate(0 11)" fill="#e1b572" stroke="#8f6230"/>
+     <use href="#paperContour" transform="translate(0 8)" fill="#f3d9a1" stroke="#b48b52"/>
+     <use href="#paperContour" transform="translate(0 5)" fill="#efd195" stroke="#bf9048"/>
+     <use href="#paperContour" transform="translate(0 2)" fill="#faeac6" stroke="#c99856"/>
+     <use href="#paperContour" fill="#fff3d7"/>
+     <g clip-path="url(#paperOutline)">
+      <foreignObject x="0" y="0" width="1200" height="660"><div xmlns="http://www.w3.org/1999/xhtml" class="paperGrain"></div></foreignObject>
+      <path fill="url(#crease)" d="M0 0H1200V660H0Z"/>
+     </g>
+    </svg>
+    <div class="boundLeaf" aria-hidden="true"></div>
+    <div id="chapterList"></div>
+   </div>
+  </div>
+  <footer class="shelfFoot">
+   <nav id="collections" aria-label="Другие наборы"></nav>
+   <div id="setHint" role="status" hidden></div>
+  </footer>
  </div>
 </section>
 
@@ -417,9 +475,10 @@ function validModes(t=P.topic){
  return ok;
 }
 function weigh(i){return (P.turns[i]||0)+(P.seen.includes(i)?10000:0)}
+const firstRound=[0,3,4,7,8,11,12,14,17,18];
 function sequence(t,m,limit,avoid=[]){
  const candidates=pool(t).filter(i=>m!==1||!pair(i).contrast);
- const introductory=[0,3,4,7,8,11,12,14,17,18];
+ const introductory=firstRound;
  let ordered=shuffle(candidates);
  if(t==='err'||t==='save')ordered=candidates.slice();
  if(t===0&&candidates.length===20&&m!==3&&!candidates.some(i=>P.turns[i])){
@@ -510,7 +569,7 @@ function header(){
 let topicTipVisible=true;
 function topicTip(){
  if(!topicTipVisible||R.i>=R.ids.length||R.pick!==null)return '';
- return '<div class="topicTip">'+btn('topicHelp',I('upToTopic')+'<span>Нажмите на <strong>«'+esc(topicName(R.topic))+'»</strong>, чтобы выбрать другую тему для изучения.</span>','topicLink','aria-haspopup="dialog"')+btn('hideTip',I('close'),'hideTip','aria-label="Закрыть подсказку о выборе темы"')+'</div>';
+ return '<div class="topicTip">'+btn('topicHelp',I('upToTopic')+'<span>Нажмите на <strong>«'+esc(topicName(R.topic))+'»</strong>, чтобы выбрать другую тему для изучения.</span>','topicLink','aria-controls="contents"')+btn('hideTip',I('close'),'hideTip','aria-label="Закрыть подсказку о выборе темы"')+'</div>';
 }
 function hideTopicTip(){
  topicTipVisible=false;
@@ -715,7 +774,10 @@ function render(up=false){
  main.innerHTML=progress()+topicTip()+body+toolsRow(done);
  if(up){window.scrollTo(0,0)}
 }
-function closeDialog(){hush();if(modal.open)modal.close();dialogPage=''}
+function closeDialog(){
+ hush();if(modal.open)modal.close();dialogPage='';
+ if(!contents.hidden&&!setHint.hidden)backToSets()
+}
 function show(title,contents,cls='',bar=''){
  hush();
  endFlash();
@@ -728,9 +790,6 @@ function item(t,label,icon){
  const list=pool(t),count=list.filter(i=>P.seen.includes(i)).length;
  const txt=typeof t==='number'?count+' из 20':t==='all'?'100 пар вперемешку':list.length+' '+plural(list.length,'слово','слова','слов');
  return btn('topic-'+t,'<span class="index">'+icon+'</span><span>'+label+'<small class="muted">'+txt+'</small></span>','topicitem '+(P.topic===t?'active':'')+(!list.length?' lock':''));
-}
-function topicDialog(){
- show('Выберите тему','<div class="topicbox">'+topics.map((t,i)=>item(i,t,String(i+1).padStart(2,'0'))).join('')+'</div><h3 class="smallhead">Другие наборы</h3><div class="topicbox others">'+['all','save','err'].map((t,i)=>item(t,categories[t],I(['shuffle','star','review'][i]))).join('')+'</div><p class="muted">В каждой теме 10 пар. Сначала идут новые слова, затем повторение. Сменить режим можно под ответами.</p>','topics')
 }
 function settings(){
  show('Настройки','<div class="opt"><span>Автоозвучка<small>Произносить фразу или слово после ответа</small></span>'+switcher('auto','',P.auto)+'</div><div class="opt"><span>Медленнее<small>Скорость речи 0,8×</small></span>'+switcher('slow','',P.slow)+'</div><div class="opt"><span>Показывать Вайли<small>Тибетское написание латиницей</small></span>'+switcher('wy','',P.wy)+'</div><div class="opt"><span>Крупный тибетский текст<small>Увеличить буквы на карточках</small></span>'+switcher('big','',P.big)+'</div><div class="wrapbtns">'+btn('progress',I('graph')+'Мой прогресс','pill')+btn('awards',I('medal')+'Награды','pill')+btn('about',I('info')+'Об игре','pill')+'</div><p>Нажмите на динамик, чтобы послушать слово или фразу. Можно слушать сколько угодно раз. Это не считается подсказкой.</p><h3>Как играть</h3>'+modeGuide()+'<p>Клавиши 1–4 выбирают ответ. Пробел или Enter открывают следующий вопрос. Клавиша Esc закрывает окно.</p><p>Нажмите на звёздочку рядом со словом, чтобы добавить его в избранное.</p>','settings');
@@ -747,7 +806,8 @@ function emptySet(t){
  show(fav?'Избранное':'Повторение','<div class="empty">'+I(fav?'star':'right')+'<h3>'+(fav?'Здесь пока нет слов':'Пока нет ошибок')+'</h3><p>'+(fav?'Сохраняйте слова звёздочкой после ответа или в словаре.':'Слова с ошибками и подсказками появятся здесь. Ответьте верно без подсказки, чтобы убрать слово из списка.')+'</p>'+btn(fav?'dictionary':'x',fav?'Открыть словарь':'Вернуться к игре','primary')+'</div>','emptyset')
 }
 function chooseTopic(t){
- if(!pool(t).length)return emptySet(t);
+ if(!pool(t).length)return contents.hidden?emptySet(t):emptyCollection(t);
+ if(!contents.hidden)leaveContents(false);
  hideTopicTip();
  closeDialog();
  enterTrail();
@@ -807,7 +867,103 @@ function changeMode(m){
 }
 const cover=document.getElementById('cover'), gameArea=document.getElementById('gameArea');
 const playButton=document.getElementById('enterTrail');
+const replayMenu=$('#replayMenu'),coverMenu=$('#coverMenu'),restartButton=$('#beginAgain');
+function toggleRestart(on,focus=true){
+ coverMenu.hidden=on;
+ replayMenu.hidden=!on;
+ if(focus)(on?$('#replayTitle'):restartButton).focus({preventScroll:true})
+}
+function replayTrail(first){
+ if(cover.hidden||replayMenu.hidden)return;
+ toggleRestart(false,false);
+ topicTipVisible=true;
+ if(first)start(0,0,firstRound.slice());
+ else start(R.topic,R.mode,R.ids.slice());
+ enterTrail()
+}
+const contents=$('#contents'),chapters=$('#chapterList'),collections=$('#collections'),setHint=$('#setHint');
+const miniatures=[0,24,56,60,90,112,126,150,178,186];
+let returnTo=null;
+function prepareIndexArt(){
+ if(document.getElementById('tocArt'))return;
+ const link=document.createElement('link');
+ link.rel='stylesheet';link.id='tocArt';link.href='folio-f5ba30cd8b.css';
+ link.onerror=()=>link.remove();
+ document.head.append(link)
+}
+window.addEventListener('online',()=>{if(!contents.hidden)prepareIndexArt()});
+
+function entryLine(t){
+ const list=pool(t),count=list.filter(i=>P.seen.includes(i)).length;
+ const active=R.topic===t&&R.i<R.ids.length;
+ const marker=active?' aria-current="location"':'';
+ const label=esc(topics[t]);
+ const stamp='<span class="chapterNo" aria-hidden="true">'+String(t+1).padStart(2,'0')+'</span>';
+ const art='<span aria-hidden="true" class="chapterArt artW'+miniatures[t]+'"></span>';
+ const name='<span class="entryName">'+label+'</span>';
+ const leader='<span class="leader" aria-hidden="true"></span>';
+ const progress='<span class="entryTally" aria-hidden="true"><b>'+count+'</b><i>/</i>20</span>';
+ return btn('topic-'+t,stamp+art+name+leader+progress,'chapterLine'+(active?' here':'')+(count===20?' learnt':''),'aria-label="'+label+'. Без подсказки '+count+' из 20"'+marker)
+}
+function renderSets(){
+ collections.innerHTML=['all','save','err'].map((t,i)=>{
+   const label=categories[t],n=pool(t).length;
+   return btn('topic-'+t,I(['shuffle','star','review'][i])+'<span>'+label+'</span>'+(i?'<b>'+n+'</b>':''),'libraryLink',P.topic===t?'aria-current="location"':'')
+ }).join('');
+ collections.hidden=false;setHint.hidden=true;setHint.innerHTML=''
+}
+function emptyCollection(t){
+ const fav=t==='save';
+ setHint.innerHTML='<span>'+(fav?'Отмечайте слова звёздочкой в словаре.':'Здесь появятся слова, в которых вы ошиблись или взяли подсказку.')+'</span>'+
+   (fav?btn('dictionary','Открыть словарь','setAction'):'')+btn('allSets',I('close'),'hideSet','aria-label="Вернуться к наборам"');
+ setHint.dataset.source=t;
+ collections.hidden=true;setHint.hidden=false;
+ setHint.querySelector('button').focus({preventScroll:true})
+}
+function backToSets(){
+ const prev=setHint.dataset.source;
+ renderSets();
+ collections.querySelector('[data-do="topic-'+prev+'"]')?.focus({preventScroll:true})
+}
+function openContents(){
+ if(!contents.hidden)return;
+ hush();endFlash();$('#note').textContent='';
+ returnTo={fromCover:!cover.hidden,button:document.activeElement,top:window.scrollY};
+ prepareIndexArt();
+ chapters.innerHTML=[0,5].map(start=>'<div class="bookLeaf">'+range(5).map(j=>entryLine(start+j)).join('')+'</div>').join('');
+ const total=base.filter(a=>P.seen.includes(a.id)).length;
+ $('#mastered').innerHTML='Без подсказки <b>'+total+' из 200</b>';
+ renderSets();
+ cover.hidden=gameArea.hidden=true;contents.hidden=false;
+ window.scrollTo(0,0);
+ const view=contents.querySelector('.bookView');
+ view.scrollTop=0;
+ const here=chapters.querySelector('.here');
+ if(here&&here.getBoundingClientRect().bottom>view.getBoundingClientRect().bottom)here.scrollIntoView({block:'center',behavior:'instant'});
+ $('#contentsTitle').focus({preventScroll:true});
+}
+function leaveContents(back){
+ if(contents.hidden)return;
+ const to=returnTo;
+ contents.hidden=true;returnTo=null;
+ chapters.replaceChildren();collections.replaceChildren();setHint.replaceChildren();
+ if(back){
+   (to.fromCover?cover:gameArea).hidden=false;
+   window.scrollTo(0,to.top);
+   const target=to.button?.isConnected&&to.button!==document.body?to.button:to.fromCover?playButton:main.querySelector('.topic');
+   target?.focus({preventScroll:true})
+ }else if(to.fromCover){
+   // Choosing the very first theme is also a first visit, with its own bookmark.
+   cover.hidden=false;
+   enterTrail()
+ }else{
+   gameArea.hidden=false;
+   window.scrollTo(0,0);gameArea.focus({preventScroll:true})
+ }
+}
 function coverText(resume){
+ restartButton.hidden=!resume;
+ toggleRestart(false,false);
  playButton.querySelector('span').textContent=resume?'Продолжить':'Начать игру';
  const bookmark=document.getElementById('bookmark');
  bookmark.hidden=!resume;
@@ -827,7 +983,7 @@ function showCover(){
  playButton.focus({preventScroll:true});
 }
 function enterTrail(){
- if(cover.hidden)return;
+ if(cover.hidden||!replayMenu.hidden)return;
  cover.hidden=true;
  gameArea.hidden=false;
  persist();
@@ -836,12 +992,12 @@ function enterTrail(){
  if(!storageOK)toast('Запоминание прогресса отключено в браузере');
 }
 function trailGuide(){
- show('Как играть','<p>В игре 100 пар слов и выражений. Выберите режим, чтобы начать занятие.</p>'+modeGuide()+'<p>Нажмите на динамик, чтобы послушать слово или фразу. После ошибки или подсказки слово попадёт в раздел «Повторить».</p><p>Нажмите на название темы над заданием, чтобы выбрать другую тему для изучения.</p><p>Чтобы вернуться на стартовый экран, нажмите на лисёнка вверху. Место в раунде сохранится.</p>','instructions')
+ show('Как играть','<p>В игре 100 пар слов и выражений. Выберите режим, чтобы начать занятие.</p>'+modeGuide()+'<p>Нажмите на динамик, чтобы послушать слово или фразу. После ошибки или подсказки слово попадёт в раздел «Повторить».</p><p>Нажмите на название темы над заданием, чтобы открыть книгу и выбрать другую тему. Числа рядом с названием показывают, на сколько слов вы ответили верно без подсказки.</p><p>Чтобы вернуться на стартовый экран, нажмите на лисёнка вверху. Место в раунде сохранится. Кнопка «Начать заново» позволяет повторить раунд или вернуться к первой теме. Награды и избранное сохранятся.</p>','instructions')
 }
 function prepareCover(art){
  migrateMedals();
  const valid=R&&R.ids.length&&R.ids.every(i=>entry(i));
- const resume=valid&&!!(R.i||R.mode||R.topic||R.marks.length||R.hint||R.pick!==null||P.seen.length||P.err.length||P.save.length||Object.keys(P.turns).length);
+ const resume=!!valid;
  if(valid)render(true);else start(0,0,null,[],false);
  coverText(resume);
  cover.hidden=false;
@@ -849,9 +1005,12 @@ function prepareCover(art){
 }
 
 const actions={
- home:showCover,enter:enterTrail,pickTopic:topicDialog,how:trailGuide,
- topicHelp:topicDialog,hideTip:()=>{hideTopicTip();main.querySelector('.topic')?.focus({preventScroll:true})},
- topics:topicDialog,settings,about,progress:progressDialog,awards:hall,x:()=>dialogPage==='zoomPic'?backPic():closeDialog(),backpic:backPic,
+ beginAgain:()=>toggleRestart(true),cancelRestart:()=>toggleRestart(false),
+ repeatRound:()=>replayTrail(false),firstLesson:()=>replayTrail(true),
+ chapterBack:()=>leaveContents(true),allSets:backToSets,
+ home:showCover,enter:enterTrail,pickTopic:openContents,how:trailGuide,
+ topicHelp:openContents,hideTip:()=>{hideTopicTip();main.querySelector('.topic')?.focus({preventScroll:true})},
+ topics:openContents,settings,about,progress:progressDialog,awards:hall,x:()=>dialogPage==='zoomPic'?backPic():closeDialog(),backpic:backPic,
  dictionary:()=>dictionary(),
  useSet:()=>{const v=dictState;chooseTopic(v.tab==='pair'?(v.filter==='all'?'all':Number(v.filter)):v.tab)},
  errors:()=>P.err.length?(closeDialog(),start('err',0)):emptySet('err'),
@@ -889,7 +1048,7 @@ document.addEventListener('click',ev=>{
  if(b&&!b.disabled){clickAction(b.dataset.do,b);return}
  if(ev.target===modal){const r=modal.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)actions.x()}
 });
-modal.addEventListener('cancel',e=>{hush();if(dialogPage==='zoomPic'){e.preventDefault();backPic()}else dialogPage=''});
+modal.addEventListener('cancel',e=>{hush();if(dialogPage==='zoomPic'){e.preventDefault();backPic()}else{dialogPage='';if(!contents.hidden&&!setHint.hidden)backToSets()}});
 document.addEventListener('input',ev=>{if(ev.target.id==='query'){dictState.q=ev.target.value;showWords()}});
 document.addEventListener('change',ev=>{
  if(ev.target.id==='dFilter'){dictState.filter=ev.target.value;showWords();return}
@@ -897,6 +1056,10 @@ document.addEventListener('change',ev=>{
  if(k){P[k]=ev.target.checked;if(k==='auto'||k==='slow')voicePrefs();if(k==='wy'&&P.wy)R.sawWy=true;persist();prefs();$$('[data-switch="'+k+'"]').forEach(el=>el.checked=P[k])}
 });
 document.addEventListener('keydown',ev=>{
+ if(!modal.open&&ev.key==='Escape'){
+   if(!contents.hidden){ev.preventDefault();if(!setHint.hidden)backToSets();else leaveContents(true);return}
+   if(!cover.hidden&&!replayMenu.hidden){ev.preventDefault();toggleRestart(false);return}
+ }
  if(gameArea.hidden){
    if(!cover.hidden&&!modal.open&&!ev.repeat&&ev.key==='Enter'&&ev.target===document.body){ev.preventDefault();enterTrail()}
    return;
