@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru" data-trail="af34e50747"><head>
+<!DOCTYPE html><html lang="ru" data-trail="d5ace4d182"><head>
 <meta name="description" content="Лисья тропа. Игра для изучения тибетских прилагательных. 100 пар слов, шесть режимов, иллюстрации и озвучка.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf9f1"><meta name="color-scheme" content="light">
@@ -52,7 +52,7 @@ const opening = (() => {
  const panel = document.getElementById('opening');
  const road = panel.querySelector('.loadRoad'), bar = panel.querySelector('.loadBar');
  const counter = document.getElementById('loadValue'), label = document.getElementById('loadLabel');
- const files = [{"url":"trail-7f85311801.css","size":927551},{"url":"modes-72ad153a90.css","size":451759}];
+ const files = [{"url":"trail-26fdfd627d.css","size":931415},{"url":"modes-72ad153a90.css","size":451759}];
  let shown = -1;
  function progress(n) {
   const count = Math.floor(n);
@@ -579,7 +579,7 @@ function header(){
  btn('awards',I('medal')+'<span class="hideS">Награды</span><span class="awardCount">'+countMedals()+'</span>','plain shelf','aria-label="Награды. Открыто '+countMedals()+' из 12" title="Награды"')+
  btn('settings',I('cog'),'iconbtn','title="Настройки" aria-label="Настройки"');
  const n=base.filter(x=>P.seen.includes(x.id)).length;
- $('#foot').innerHTML=btn('progress',I('graph')+'<span>Без подсказки <b>'+n+' из 200</b></span>','statsLink')+btn('about',I('info')+'Об игре','');
+ $('#foot').innerHTML=btn('progress',I('graph')+'<span>Без подсказки <b>'+n+' из 200</b></span>','statsLink')+btn('modeInfo',I('guide')+'Как играть','modeInfo','aria-label="Как играть. Режим '+modes[R.mode]+'"')+btn('about',I('info')+'<span>Об игре</span>','','aria-label="Об игре" title="Об игре"');
 }
 let topicTipVisible=true;
 function topicTip(){
@@ -598,17 +598,89 @@ function progress(){
 const switcher=(id,label,state)=>'<label class="switch"><input type="checkbox" aria-label="'+({wy:'Вайли',big:'Увеличить тибетские буквы',auto:'Автоозвучка после ответа',slow:'Медленное произношение'}[id])+'" data-switch="'+id+'" '+(state?'checked':'')+'><span class="track"></span>'+label+'</label>';
 const modeOrder=[0,4,1,2,3,5];
 const howTo=[
- 'Найдите тибетское слово, которое подходит к русской фразе. После ответа послушайте всё сочетание.',
- 'Найдите антоним. В этом режиме нет сравнений вроде «круглый — квадратный».',
- 'Прочитайте или послушайте слово и выберите его значение по-русски.',
- 'Соедините пять тибетских слов с переводами. Нажимайте на карточки в любом порядке.',
- 'Выберите одно из двух слов по рисунку. Нажмите на картинку, чтобы её увеличить. После ответа сравните обе иллюстрации.',
- 'Послушайте слово и соберите его из букв и знаков. На вкладке «Клавиатура» нажмите «Подсказка» и следуйте за подсветкой. Чтобы она работала и в следующих заданиях, выберите «Для всех слов».'
+ 'Прочитайте русскую фразу и подберите к ней одно из четырёх тибетских слов.',
+ 'Прочитайте или послушайте слово. Найдите его антоним — слово с противоположным значением.',
+ 'Прочитайте или послушайте тибетское слово. Выберите один из четырёх переводов на русский.',
+ 'Соедините тибетские слова слева с переводами справа. Начните с любой карточки.',
+ 'Выберите одно из двух тибетских слов по рисунку. Перевод появится после ответа.',
+ 'Наберите слово по рисунку и переводу. Нажмите «Проверить».'
 ];
 const modePic=i=>'<span class="modePic sceneM'+i+'" aria-hidden="true"></span>';
 function modeGuide(){
  const available=validModes(R.topic);
- return '<div class="modeGuide">'+modeOrder.map(i=>btn('guide-'+i,modePic(i)+'<span><b>'+modes[i]+'</b><small>'+howTo[i]+'</small></span>'+I('next'),'lessonLink',available.includes(i)?'':'disabled')).join('')+'</div>';
+ return '<div class="modeGuide">'+modeOrder.map(i=>{
+   const title=modes[i],canPlay=available.includes(i);
+   const detail=i===5?'Как писать':'Пример';
+   const play=!canPlay?(i===3?'Нужно 2 слова':'Нет антонимов'):(!gameArea.hidden&&R.mode===i?'К игре':'Играть');
+   const example=btn('explain-'+i,'<span>'+detail+'</span>'+I('down'),'lessonOpen',
+     'aria-expanded="false" aria-controls="sample-'+i+'" aria-label="'+detail+' · '+title+'"');
+   const link=btn('guide-'+i,(canPlay?I('play'):'')+play,'lessonLink',
+     'aria-label="'+play+' · '+title+'"'+(canPlay?'':' disabled'));
+   return '<section class="lessonCard" aria-labelledby="lesson-'+i+'"><div class="lessonTop">'+modePic(i)+
+     '<div class="lessonBody"><h3 id="lesson-'+i+'">'+title+'</h3><p>'+howTo[i]+'</p><div class="lessonButtons">'+example+link+'</div></div></div>'+
+     '<div id="sample-'+i+'" class="lessonExample" hidden></div></section>';
+ }).join('')+'</div>';
+}
+// Берём примеры и их озвучку из словаря. Во время раунда не показываем ответ на текущее задание.
+function guideExample(i){
+ const current=R.mode===3?R.ids.filter(id=>!R.hit.includes(id)):R.pick===null?R.ids.slice(R.i,R.i+1):[];
+ const inUse=(...ids)=>current.some(id=>ids.includes(id)||ids.includes(mate(id)));
+ const row=(id,phrase=false,accent=false)=>{
+   const x=entry(id),form=phrase?x.ex:x.t,meaning=phrase?x.eg:x.r;
+   const letters=phrase&&form.endsWith(x.t)?esc(form.slice(0,-x.t.length))+'<strong>'+esc(x.t)+'</strong>':esc(form);
+   return '<div class="lessonLine'+(accent?' lessonAnswer':'')+'">'+
+     '<span class="bo" lang="bo">'+letters+'</span><span class="lessonRu">'+esc(cap(meaning))+'</span>'+speaker(x,phrase?'e':'w')+'</div>';
+ };
+ if(i===0){
+   const book=inUse(35,18);
+   return '<p>'+(book?'По-русски и книгу, и верёвку можно назвать толстыми. Послушайте, как по-разному это звучит по-тибетски.':'О сумке мы говорим «лёгкая», когда она мало весит. О работе — когда её просто выполнить. По-тибетски это два разных слова.')+'</p>'+
+     (book?row(0,true)+row(30,true):row(35,true)+row(18,true));
+ }
+ if(i===4){
+   const id=inUse(157)?174:157;
+   return '<div class="lessonDrawing">'+spot(id)+'<p>'+(id===157?'Какого цвета шапка? Она чёрная.':'Дверь открыта или закрыта? Посмотрите, как распахнуты створки.')+' В задании рисунок можно увеличить нажатием.</p></div>'+row(id,false,true);
+ }
+ if(i===1){
+   const id=inUse(60)?120:60;
+   return '<p>'+(id===60?'Если в задании горячий чай, выберите слово «холодный».':'Если в задании быстрый поезд, выберите слово «медленный».')+'</p>'+
+     row(id)+row(mate(id),false,true);
+ }
+ if(i===2){
+   const id=inUse(24)?64:24;
+   return '<p>Если сомневаетесь, прочитайте фразу под словом. Она поможет выбрать перевод.</p>'+row(id,false,true)+row(id,true);
+ }
+ if(i===3){
+   const id=inUse(20)?52:20;
+   return '<p>Нажимайте по одной карточке в каждом столбце, пока не найдёте все пары. Повторное нажатие отменяет выбор.</p>'+
+     row(id)+row(mate(id));
+ }
+ const word=entry(inUse(10)?8:10);
+ return '<div class="lessonWord">'+row(word.id)+'</div><dl class="inputGuide">'+
+  '<div><dt>По буквам</dt><dd>Соберите слово из предложенных букв и знаков. Между слогами нажимайте «Цег».</dd></div>'+
+  '<div><dt>Клавиатура</dt><dd>Выбирайте буквы из всего алфавита. Набирайте сочетание сверху вниз, затем добавляйте огласовку. Порядок нажатий покажет кнопка «Как печатать?».</dd></div>'+
+  '<div><dt>С устройства</dt><dd>Печатайте по-тибетски или латиницей по Вайли. В Вайли разделяйте слоги пробелом, как в слове <strong lang="en">'+esc(word.w)+'</strong>.</dd></div></dl>'+
+  '<div class="lessonLamp">'+I('lamp')+'<span>«Подсказка» на экранной клавиатуре подсвечивает клавиши по очереди. Нажмите «Для всех слов», чтобы сохранить подсветку, или «Выключить», чтобы писать самостоятельно.</span></div>';
+}
+function explainMode(i,focus=false){
+ const toggle=modal.querySelector('[data-do="explain-'+i+'"]');
+ if(!toggle||!modal.open)return;
+ hush();
+ const card=toggle.closest('.lessonCard'),panel=card.querySelector('.lessonExample');
+ const expand=panel.hidden;
+ for(const open of modal.querySelectorAll('.lessonOpen[aria-expanded=true]')){
+   open.setAttribute('aria-expanded','false');
+   const sample=open.closest('.lessonCard').querySelector('.lessonExample');
+   sample.hidden=true;sample.replaceChildren();
+ }
+ if(expand){
+   panel.innerHTML=guideExample(i);
+   panel.hidden=false;toggle.setAttribute('aria-expanded','true');
+ }
+ if(focus)toggle.focus({preventScroll:true});
+ const pane=modal.querySelector('.scroll'),box=card.getBoundingClientRect(),view=pane.getBoundingClientRect();
+ if(focus||box.top<view.top||box.bottom>view.bottom-6){
+   pane.scrollTop+=box.top-view.top-9;
+ }
 }
 function toolsRow(done=false){
  const available=validModes(R.topic);
@@ -1015,8 +1087,9 @@ function enterTrail(){
  gameArea.focus({preventScroll:true});
  if(!storageOK)toast('Запоминание прогресса отключено в браузере');
 }
-function trailGuide(){
- show('Как играть','<p>В игре 100 пар слов и выражений. Выберите режим, чтобы начать занятие.</p>'+modeGuide()+'<p>Нажмите на динамик, чтобы послушать слово или фразу. После ошибки или подсказки слово попадёт в раздел «Повторить».</p><p>Нажмите на название темы над заданием, чтобы открыть книгу и выбрать другую тему. Числа рядом с названием показывают, на сколько слов вы ответили верно без подсказки.</p><p>Чтобы вернуться на стартовый экран, нажмите на лисёнка вверху. Место в раунде сохранится. Кнопка «Начать заново» позволяет повторить раунд или вернуться к первой теме. Награды и избранное сохранятся.</p>','instructions')
+function trailGuide(current=false){
+ show('Как играть','<p>Нажмите на название режима, чтобы увидеть пример. Кнопка «Играть» откроет задание.</p>'+modeGuide()+'<p>Нажимайте на динамик, чтобы слушать слова и фразы. За верный ответ с первой попытки без подсказки вы получаете звезду. После ошибки или подсказки слово можно повторить в конце раунда.</p><p>Нажмите на название темы над заданием, чтобы открыть книгу и выбрать другую тему. Числа рядом с названием показывают, на сколько слов вы ответили верно без подсказки.</p><p>Чтобы вернуться на стартовый экран, нажмите на лисёнка вверху. Место в раунде сохранится. Кнопка «Начать заново» позволяет повторить раунд или вернуться к первой теме. Награды и избранное сохранятся.</p>','instructions');
+ if(current)explainMode(R.mode,true);
 }
 function prepareCover(art){
  migrateMedals();
@@ -1032,7 +1105,7 @@ const actions={
  beginAgain:()=>toggleRestart(true),cancelRestart:()=>toggleRestart(false),
  repeatRound:()=>replayTrail(false),firstLesson:()=>replayTrail(true),
  chapterBack:()=>leaveContents(true),allSets:backToSets,
- home:showCover,write:()=>{changeMode(5);enterTrail()},enter:enterTrail,pickTopic:openContents,how:trailGuide,
+ home:showCover,write:()=>{changeMode(5);enterTrail()},enter:enterTrail,pickTopic:openContents,how:trailGuide,modeInfo:()=>trailGuide(true),
  topicHelp:openContents,hideTip:()=>{hideTopicTip();main.querySelector('.topic')?.focus({preventScroll:true})},
  topics:openContents,settings,about,progress:progressDialog,awards:hall,x:()=>dialogPage==='zoomPic'?backPic():closeDialog(),backpic:backPic,
  dictionary:()=>dictionary(),
@@ -1056,7 +1129,12 @@ function clickAction(a,b){
  if(kind==='sound'){pronounce(v);return}
  if(kind==='answer'&&Number.isInteger(n))selectAnswer(n);
  if(kind==='mode')changeMode(n);
- if(kind==='guide'){closeDialog();changeMode(n);enterTrail();window.scrollTo(0,0)}
+ if(kind==='explain')explainMode(n);
+ if(kind==='guide'){
+   const resume=!gameArea.hidden&&R.mode===n;
+   closeDialog();
+   if(!resume){changeMode(n);enterTrail();window.scrollTo(0,0)}
+ }
  if(kind==='topic')chooseTopic(isNaN(n)?v:n);
  if(kind==='link')link(v,Number(z));
  if(kind==='detail')details(n);
