@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru" data-trail="5dbd66254b"><head>
+<!DOCTYPE html><html lang="ru" data-trail="af34e50747"><head>
 <meta name="description" content="Лисья тропа. Игра для изучения тибетских прилагательных. 100 пар слов, шесть режимов, иллюстрации и озвучка.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf9f1"><meta name="color-scheme" content="light">
@@ -52,7 +52,7 @@ const opening = (() => {
  const panel = document.getElementById('opening');
  const road = panel.querySelector('.loadRoad'), bar = panel.querySelector('.loadBar');
  const counter = document.getElementById('loadValue'), label = document.getElementById('loadLabel');
- const files = [{"url":"trail-d55232a9ac.css","size":924696},{"url":"modes-72ad153a90.css","size":451759}];
+ const files = [{"url":"trail-7f85311801.css","size":927551},{"url":"modes-72ad153a90.css","size":451759}];
  let shown = -1;
  function progress(n) {
   const count = Math.floor(n);
@@ -603,7 +603,7 @@ const howTo=[
  'Прочитайте или послушайте слово и выберите его значение по-русски.',
  'Соедините пять тибетских слов с переводами. Нажимайте на карточки в любом порядке.',
  'Выберите одно из двух слов по рисунку. Нажмите на картинку, чтобы её увеличить. После ответа сравните обе иллюстрации.',
- 'Послушайте слово и соберите его из букв и знаков. На вкладке «Клавиатура» есть весь алфавит и показ «Как печатать?».'
+ 'Послушайте слово и соберите его из букв и знаков. На вкладке «Клавиатура» нажмите «Подсказка» и следуйте за подсветкой. Чтобы она работала и в следующих заданиях, выберите «Для всех слов».'
 ];
 const modePic=i=>'<span class="modePic sceneM'+i+'" aria-hidden="true"></span>';
 function modeGuide(){
@@ -701,7 +701,7 @@ function mini(x,active=false){
 function feedback(x){
  let good=R.pick===x.id, mark=R.marks[R.i];
  const resultTitle=R.mode===5&&mark==='no'?(R.spell.revealed?'Ответ':'Теперь верно!'):null;
- let h='<section class="feedback" aria-live="polite"><div class="result"><h2 class="'+(good?'':'bad')+'">'+I(good&&!(R.mode===5&&R.spell.revealed)?'right':'review')+(resultTitle||(good?(mark==='yes'?'Верно!':'Верно с подсказкой'):'Верный ответ'))+'</h2><span class="muted">'+(mark==='yes'?'+1 звезда':'В повторение')+'</span></div>';
+ let h='<section class="feedback" aria-live="polite"><div class="result"><h2 class="'+(good?'':'bad')+'">'+I(good&&!(R.mode===5&&R.spell.revealed)?'right':'review')+(resultTitle||(good?(mark==='yes'?'Верно!':'Верно с подсказкой'):'Верный ответ'))+'</h2><span class="muted'+(R.mode===5&&mark!=='yes'?' penReview':'')+'">'+(mark==='yes'?'+1 звезда':R.mode===5?'Это слово можно повторить в конце раунда.':'В повторение')+'</span></div>';
  if(!good)h+='<div class="your">Ваш выбор '+tib(entry(R.pick).t)+' — '+esc(entry(R.pick).r)+'</div>';
  h+='<div class="pairgrid">'+mini(x,true)+mini(entry(mate(x.id)))+'</div>';
  if(R.mode!==0&&R.mode!==4)h+='<div class="explain phraseLine">'+speaker(x,'e')+'<span>'+inline(x.ex)+' — '+esc(x.eg)+'</span></div>';
@@ -1195,6 +1195,14 @@ function changeInk(value,pending=''){
 function keyboardStroke(action,draft){
  const match=/^(up|down)?(\d{4})$/.exec(action);
  if(!match)return;
+ if(guidingKeys()){
+   const next=guideTarget();
+   if(next.id!==action){
+     if(next.id==='check')return penMessage('Слово готово. Нажмите «Проверить».');
+     if(next.id==='back')return penMessage('Сначала сотрите лишний знак.',true);
+     return penMessage('Нажмите подсвеченную клавишу.',true);
+   }
+ }
  const kind=match[1],c=String.fromCodePoint(+match[2]);
  if(!(kind==='up'?upperKeys:kind==='down'?lowerKeys:tibetABC+vowelSigns+separator).includes(c))return;
  const prev=draft.match(/[\u0f40-\u0f68][\u0f90-\u0fb8]*[ིེོུ]?$/u)?.[0];
@@ -1227,16 +1235,60 @@ function keyboardUndo(draft){
  const prev=s.undo?.pop()||keyboardSteps(draft).at(-2);
  s.tiles=prev?.value||'';s.pendingTop=prev?.pending||'';
 }
-function keyboardHint(x){
- const needed=keyboardSteps(x.t),actual=keyboardSteps(R.spell.tiles);
- if(R.spell.pendingTop&&actual.length)actual.at(-1).id=penActionId(R.spell.pendingTop,'up');
- let n=0;
- while(n<needed.length&&needed[n].id===actual[n]?.id)n++;
- if(!R.spell.pendingTop&&penClean(R.spell.tiles)===x.t)return penMessage('Нажмите «Проверить».');
- const step=needed[n];
- R.hint=true;changeInk(step?step.value:x.t,step?.pending);persist();
- if(step)lightPenKey(step.id);
- penState(!step?'Лишние знаки убраны.':step.pending?'Теперь выберите основную букву.':step.id.startsWith('down')?'Добавлена буква снизу.':isVowel(step.value.at(-1))?'Добавлена огласовка.':step.value.endsWith(separator)?'Добавлен цег.':'Добавлена буква.');
+// Подсветка ведёт по текущему слову. Нажатия и отмена остаются за учеником.
+const guidingKeys=()=>wholeBoard()&&!!(R.spell.guided||P.guideAll);
+function guideTarget(){
+ const {tiles,pendingTop}=R.spell,goal=entry(R.ids[R.i]).t;
+ if(!pendingTop&&penClean(tiles)===goal)return {id:'check'};
+ const steps=keyboardSteps(goal);
+ // Обычная и надписная буквы выглядят одинаково до ввода основной.
+ const i=tiles?steps.findIndex(s=>s.value===tiles&&(s.pending||'')===(pendingTop||''))+1:0;
+ if(tiles&&!i)return {id:'back'};
+ return {id:steps[i].id,num:i+1,total:steps.length};
+}
+function toggleKeyGuide(){
+ const on=!guidingKeys();
+ if(on&&guideTarget().id==='check')return penMessage('Слово готово. Нажмите «Проверить».');
+ R.spell.guided=on;
+ if(!on)P.guideAll=false;
+ penState();persist();
+ if(on)fitBoard();
+}
+// На низком экране следующий ряд может оказаться за видимой частью клавиатуры.
+function keepGuideVisible(key){
+ if(!key.isConnected||gameArea.hidden||!key.hasAttribute('aria-current')||modal.open)return;
+ const box=key.getBoundingClientRect();
+ const min=key.classList.contains('penErase')?0:$('.penField').offsetHeight;
+ if(box.top<min||box.bottom>innerHeight-2){
+   window.scrollBy({top:box.top-innerHeight*.46,behavior:'instant'});
+ }
+}
+function paintGuide(){
+ const book=$('.penBook'),active=guidingKeys();
+ const hint=book.querySelector('[data-do="pen-hint"]');
+ const all=book.querySelector('.guideAll');
+ book.classList.toggle('guiding',active);
+ hint.setAttribute('aria-pressed',String(active));
+ hint.title=active?'Выключить подсветку клавиш':'Подсветить клавиши по очереди';
+ hint.querySelector('span').textContent=active?'Выключить':'Подсказка';
+ all.setAttribute('aria-checked',String(!!P.guideAll));
+ const previous=book.querySelector('[aria-current="step"]');
+ if(previous){previous.removeAttribute('aria-current');previous.removeAttribute('aria-describedby')}
+ if(!active)return;
+ const {id,num,total}=guideTarget();
+ const key=book.querySelector('[data-do="pen-'+id+'"]');
+ key.setAttribute('aria-current','step');
+ key.setAttribute('aria-describedby','penNote');
+ requestAnimationFrame(()=>keepGuideVisible(key));
+ const note=$('#penNote');
+ note.classList.remove('penMistake');
+ if(id==='check')return penMessage('Нажмите «Проверить».');
+ if(!R.hint){R.hint=true;persist()}
+ if(id==='back')return penMessage('Сотрите последний знак.',true);
+ const c=String.fromCodePoint(+id.slice(-4));
+ const name=id.startsWith('up')?'Сверху':id.startsWith('down')?'Снизу':'Нажмите';
+ const cue=c===separator?'Цег между слогами':isVowel(c)?'Огласовка «'+vowelNames[vowelSigns.indexOf(c)]+'»':name+' '+tib(c);
+ note.innerHTML='<span class="guideCount" aria-label="Шаг '+num+' из '+total+'">'+num+' / '+total+'</span><span class="guideCue">'+cue+'</span>';
 }
 function lightPenKey(id){
  const button=$('[data-do="pen-'+id+'"]');
@@ -1317,12 +1369,14 @@ function penBook(){
  const field=typing?'<input id="penInput" type="text" value="'+esc(s.typed)+'" maxlength="80" placeholder="Введите слово здесь" aria-label="Ваш ответ по-тибетски или по Вайли" aria-describedby="penNote" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">':
   '<div id="penLine" role="status" aria-label="Ваш ответ">'+tib(s.tiles)+'</div>';
  const example=R.ids[R.i]===10?entry(20):entry(10);
- const board=typing?'<div class="penTyping"><div class="wyWritten" hidden>Вы набрали</div><div id="penPreview" class="bo" lang="bo" aria-live="polite"></div><p class="wyExample">Пример · '+esc(example.w)+' → '+tib(example.t)+'</p><p>В Вайли между слогами ставьте пробел. В тибетском письме используйте цег.</p></div>':wholeBoard()?fullKeyboard():
+ const board=typing?'<div class="penTyping"><div class="wyWritten" hidden>Вы набрали</div><div id="penPreview" class="bo" lang="bo" aria-live="polite"></div><div class="wyExample"><span>Пример</span><span lang="en">'+esc(example.w)+'</span>'+tib(example.t)+'</div><p>В Вайли разделяйте слоги пробелом.<br>В тибетском письме ставьте цег (<span lang="bo">་</span>).</p></div>':wholeBoard()?fullKeyboard():
   '<div class="penPad"><div class="penBase" style="--columns:'+cols+'">'+[...s.letters].map(penKey).join('')+'</div><div class="penMarks">'+[...vowelSigns,separator].map(penKey).join('')+'</div></div>';
+ const extra=wholeBoard()?btn('pen-demo',I('play')+'Как печатать?','startKeys')+
+   btn('pen-every','<span class="track"></span>Для всех слов','switch guideAll','role="switch" aria-checked="false" title="Подсвечивать клавиши и в следующих словах"'):'';
  return '<div class="penTabs" role="group" aria-label="Способ ввода">'+tabs+'</div>'+
   '<div class="penField">'+field+btn('pen-back',I('eraser'),'penErase','aria-label="Стереть последний знак" title="Стереть последний знак"')+'</div>'+
-  '<div class="penNotice"><div id="penNote" role="status" aria-live="polite"></div>'+(wholeBoard()?btn('pen-demo',I('play')+'Как печатать?','startKeys'):'')+'</div>'+board+
-  '<div class="penActions">'+btn('pen-hint',I('lamp')+'Подсказка','penHint','title="Подставить следующий знак"')+
+  '<div class="penNotice"><div id="penNote" role="status" aria-live="polite"></div>'+extra+'</div>'+board+
+  '<div class="penActions">'+btn('pen-hint',I('lamp')+'<span>Подсказка</span>','penHint','title="Подставить следующий знак"')+
   btn('pen-check','Проверить'+I('tick'),'primary')+'</div>'+
   '<div class="penLinks">'+btn('pen-clear','Очистить','penLink')+btn('pen-show',I('eye')+'Показать ответ','penLink')+'</div>';
 }
@@ -1362,11 +1416,14 @@ function penState(message='',error=false){
  }
  for(const a of ['back','clear','check'])$('[data-do="pen-'+a+'"]').disabled=a==='check'?!value.trim():!value;
  const below=[...s.letters].some(isBelow);
+ if(!wholeBoard())$('.penBook').classList.remove('guiding');
  if(wholeBoard()){
    for(const b of $$('.fullPad .up'))b.setAttribute('aria-pressed',String(!!s.pendingTop&&b.dataset.do==='pen-'+penActionId(s.pendingTop,'up')));
+   paintGuide();
+   if(guidingKeys()&&!message)return;
    if(!message&&s.pendingTop)message='Теперь нажмите основную букву.';
  }
- penMessage(message||(s.tried?'Попробуйте ещё раз. Слово вернётся в повторение.':R.hint?'Продолжайте. Слово вернётся в повторение.':typing?'Печатайте по-тибетски или латиницей по Вайли.':wholeBoard()?(!value?'Набирайте буквы сверху вниз.':value.endsWith(separator)?'Теперь наберите следующий слог.':'Между слогами ставьте цег.'):below?'Кружок показывает место предыдущей буквы.':'Между слогами ставьте цег.'),error);
+ penMessage(message||(typing?'Введите слово по-тибетски или по Вайли.':wholeBoard()?(!value?'Набирайте буквы сверху вниз.':value.endsWith(separator)?'Теперь наберите следующий слог.':'Между слогами ставьте цег.'):below?'Кружок показывает место предыдущей буквы.':'Между слогами ставьте цег.'),error);
 }
 function penCompare(x){
  const raw=penDraft(),latin=!!P.penKeyboard&&!tibetanText(raw),text=penClean(raw),goal=latin?x.w:x.t;
@@ -1428,9 +1485,12 @@ function penAction(action){
    return;
  }
  if(action==='show'||action==='check'){penFinish(x,action==='show');return}
+ if(action==='every'&&guidingKeys()){
+   s.guided=true;P.guideAll=!P.guideAll;persist();penState();return;
+ }
  let message='';
  if(action==='hint'){
-   if(wholeBoard())return keyboardHint(x);
+   if(wholeBoard())return toggleKeyGuide();
    const comparison=penCompare(x),{text,goal,latin,split}=comparison;
    let {at}=comparison;
    // Пробел или цег после неполного слова уже введён. Не предлагаем его дважды.
