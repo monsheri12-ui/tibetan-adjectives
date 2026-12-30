@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru" data-trail="2b2550ff6c"><head>
+<!DOCTYPE html><html lang="ru" data-trail="62d1b33fbf"><head>
 <meta name="description" content="Лисья тропа. Игра для изучения тибетских прилагательных. 100 пар слов, шесть режимов, иллюстрации и озвучка.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf9f1"><meta name="color-scheme" content="light">
@@ -52,7 +52,7 @@ const opening = (() => {
  const panel = document.getElementById('opening');
  const road = panel.querySelector('.loadRoad'), bar = panel.querySelector('.loadBar');
  const counter = document.getElementById('loadValue'), label = document.getElementById('loadLabel');
- const files = [{"url":"trail-0d58e6e5e4.css","size":938168},{"url":"modes-72ad153a90.css","size":451759}];
+ const files = [{"url":"trail-154ffe56f9.css","size":939539},{"url":"modes-72ad153a90.css","size":451759}];
  let shown = -1;
  function progress(n) {
   const count = Math.floor(n);
@@ -326,7 +326,7 @@ const medals=[
  ['Всё наоборот','Подберите антонимы к 10 разным словам в режиме «Наоборот».',10],
  ['Пара к паре','Соедините все пять пар за один раунд без единой ошибки.',5],
  ['Звёздная десятка','Завершите раунд из 10 вопросов с первого раза без ошибок и подсказок.',10],
- ['Читаю по-тибетски','Узнайте без подсказок 10 разных слов. Вайли должен быть выключен с начала каждого задания.',10],
+ ['Читаю по-тибетски','Узнайте без подсказок 10 разных слов. Отключите «Показывать транслитерацию Вайли» до начала каждого задания.',10],
  ['Зоркий глаз','Узнайте 10 разных слов в режиме «По картинке».',10],
  ['Знаток темы','Дайте верные ответы на все 20 слов одной темы без подсказок. Можно за несколько раундов.',20],
  ['Живая речь','Найдите перевод 10 разных слов без подсказок в режиме «Перевод».',10],
@@ -472,7 +472,7 @@ function voiceHint(){
 function automatic(){
  const what=speaksPhrase()?'Озвучивать фразу':'Озвучивать слово';
  const when=R.mode===3?'в найденной паре':R.mode===5?'после проверки':'после ответа';
- return btn('auto','<span class="track" aria-hidden="true"></span><span>'+what+'<small>'+when+'</small></span>',
+ return btn('auto','<span class="track" aria-hidden="true"></span><span>'+what+' <small>'+when+'</small></span>',
    'switch auto','role="switch" aria-checked="'+P.auto+'" aria-label="'+what+' '+when+'" title="'+voiceHint()+'"');
 }
 function voicePrefs(){
@@ -607,7 +607,22 @@ function progress(){
  const help=hasWritingTabs()?'':modeHelpButton();
  return '<div class="stats">'+btn('topics',I('layers')+'<span>'+topicName(R.topic)+'</span>'+I('down'),'topic','aria-label="Выбрать тему. '+topicName(R.topic)+'"')+'<div class="meter"><div class="bar" aria-hidden="true">'+b+'</div><span class="number"><strong>'+cur+'</strong> / '+R.ids.length+'</span></div><div class="score" title="Верно без подсказки" aria-label="Звёзд за раунд — '+score()+'">'+sun+score()+'</div>'+help+'</div>';
 }
-const switcher=(id,label,state)=>'<label class="switch"><input type="checkbox" aria-label="'+({wy:'Вайли',big:'Увеличить тибетские буквы',auto:'Озвучивать после ответа',slow:'Медленное произношение'}[id])+'" data-switch="'+id+'" '+(state?'checked':'')+'><span class="track"></span>'+label+'</label>';
+const wyTitle='Показывать транслитерацию Вайли';
+const wyExplanation='Под тибетским словом появится его запись латинскими буквами.';
+function wylieOption(){
+ // Пример не раскрывает ответ на текущее задание.
+ const ids=R.mode===3?R.ids:[R.ids[R.i]];
+ const sample=entry([10,20,60,8,24,36].find(i=>!ids.includes(i)&&!ids.includes(mate(i))));
+ return '<div class="opt wyOption"><div class="wyHead"><strong>'+wyTitle+'</strong>'+switcher('wy','',P.wy)+'</div>'+
+   '<small id="wyExplanation">'+wyExplanation+' Нажмите на динамик, чтобы услышать произношение.</small>'+
+   '<div class="wySample"><div>'+tib(sample.t)+wy(sample)+'</div><span>'+esc(sample.r)+'</span>'+speaker(sample)+'</div></div>';
+}
+function wylieStatus(){
+ if(!P.wy)return 'Подписи латиницей скрыты.';
+ if(hasWritingTabs())return 'После проверки под словом появится его запись латиницей.';
+ return 'Под тибетскими словами видна запись латинскими буквами.';
+}
+const switcher=(id,label,state)=>'<label class="switch"'+(id==='wy'?' title="'+wyExplanation+'"':'')+'><input type="checkbox" '+(id==='wy'&&!label?'aria-describedby="wyExplanation" ':'')+'aria-label="'+({wy:wyTitle,big:'Увеличить тибетские буквы',auto:'Озвучивать после ответа',slow:'Медленное произношение'}[id])+'" data-switch="'+id+'" '+(state?'checked':'')+'><span class="track"></span>'+label+'</label>';
 const modeOrder=[0,4,1,2,3,5];
 const howTo=[
  'Прочитайте русскую фразу и подберите к ней одно из четырёх тибетских слов.',
@@ -723,7 +738,7 @@ function toolsRow(done=false){
  const available=validModes(R.topic);
  const buttons=modeOrder.map(i=>available.includes(i)||i===R.mode?btn('mode-'+i,modePic(i)+'<span class="modeName">'+modes[i]+'</span>','mode '+(i===R.mode?'on':''),'aria-pressed="'+(i===R.mode)+'"'):'').join('');
  const hint=(!done&&R.pick===null&&R.mode!==3&&R.mode!==4&&R.mode!==5)?btn('hint',I('lamp')+(R.hint?'Осталось два':'Подсказка'),'light',R.hint?'disabled':'title="Убрать два неверных варианта"'):'';
- return '<div class="tools"><div class="modes" role="group" aria-label="Режим игры">'+buttons+'</div><div class="right">'+switcher('wy','Вайли',P.wy)+automatic()+hint+'</div></div>';
+ return '<div class="tools"><div class="modes" role="group" aria-label="Режим игры">'+buttons+'</div><div class="right">'+switcher('wy','<span>Показывать <small>транслитерацию Вайли</small></span>',P.wy)+automatic()+hint+'</div></div>';
 }
 const markStar=x=>btn('star-'+x.id,I('star'),'star '+(have(P.save,x.id)?'on':''),'aria-label="'+(have(P.save,x.id)?'Убрать из избранного':'В избранное')+' — '+esc(x.r)+'" aria-pressed="'+have(P.save,x.id)+'"');
 const lenCls=s=>s.split(' ').some(w=>w.length>13)?'tiny press':s.length>24?'tiny':s.length>14?'long':'short';
@@ -925,14 +940,14 @@ function item(t,label,icon){
  return btn('topic-'+t,'<span class="index">'+icon+'</span><span>'+label+'<small class="muted">'+txt+'</small></span>','topicitem '+(P.topic===t?'active':'')+(!list.length?' lock':''));
 }
 function settings(){
- show('Настройки','<div class="opt"><span>Озвучивать после ответа<small>Сразу после ответа вы услышите слово или фразу по-тибетски. Если отключить эту настройку, динамик всё равно будет работать.</small></span>'+switcher('auto','',P.auto)+'</div><div class="opt"><span>Медленнее<small>Скорость речи 0,8×</small></span>'+switcher('slow','',P.slow)+'</div><div class="opt"><span>Показывать Вайли<small>Тибетское написание латиницей</small></span>'+switcher('wy','',P.wy)+'</div><div class="opt"><span>Крупный тибетский текст<small>Увеличить буквы на карточках</small></span>'+switcher('big','',P.big)+'</div><div class="wrapbtns">'+btn('progress',I('graph')+'Мой прогресс','pill')+btn('awards',I('medal')+'Награды','pill')+btn('about',I('info')+'Об игре','pill')+'</div><p>Нажмите на динамик, чтобы послушать слово или фразу. Можно слушать сколько угодно раз. Это не считается подсказкой.</p><h3>О режимах игры</h3>'+modeGuide()+'<p>Клавиши 1–4 выбирают ответ. Пробел или Enter открывают следующий вопрос. В режиме «Написание» Enter проверяет введённое слово. Клавиша Esc закрывает окно.</p><p>Нажмите на звёздочку рядом со словом, чтобы добавить его в избранное.</p>','settings');
+ show('Настройки','<div class="opt"><span>Озвучивать после ответа<small>Сразу после ответа вы услышите слово или фразу по-тибетски. Если отключить эту настройку, динамик всё равно будет работать.</small></span>'+switcher('auto','',P.auto)+'</div><div class="opt"><span>Медленнее<small>Скорость речи 0,8×</small></span>'+switcher('slow','',P.slow)+'</div>'+wylieOption()+'<div class="opt"><span>Крупный тибетский текст<small>Увеличить буквы на карточках</small></span>'+switcher('big','',P.big)+'</div><div class="wrapbtns">'+btn('progress',I('graph')+'Мой прогресс','pill')+btn('awards',I('medal')+'Награды','pill')+btn('about',I('info')+'Об игре','pill')+'</div><p>Нажмите на динамик, чтобы послушать слово или фразу. Можно слушать сколько угодно раз. Это не считается подсказкой.</p><h3>О режимах игры</h3>'+modeGuide()+'<p>Клавиши 1–4 выбирают ответ. Пробел или Enter открывают следующий вопрос. В режиме «Написание» Enter проверяет введённое слово. Клавиша Esc закрывает окно.</p><p>Нажмите на звёздочку рядом со словом, чтобы добавить его в избранное.</p>','settings');
 }
 function progressDialog(){
  const n=base.filter(a=>P.seen.includes(a.id)).length;
  show('Мой прогресс','<div class="opt">Мои награды'+btn('awards',I('medal')+countMedals()+' из 12'+I('next'),'plain shelf')+'</div><h3>Верно без подсказки</h3><div class="opt">Слова в парах <b>'+n+' / 200</b></div><p>Ошибка или подсказка возвращает слово в повторение до следующего самостоятельного ответа.</p><div class="topicbox">'+item('err','Повторить ошибки',I('review'))+item('save','Избранное',I('star'))+'</div><p>'+(storageOK?'Место в раунде и результаты сохраняются в этом браузере для этой игры.':'Браузер ограничил локальное сохранение. В этой вкладке всё работает до её закрытия.')+'</p><div class="wrapbtns">'+btn('topics',I('layers')+'Все темы','primary')+btn('reset','Сбросить результаты','subtle')+'</div>','progress');
 }
 function about(){
- show('Об игре','<h3>Лисья тропа</h3><p>Учите слова парами и сравнивайте рисунки. В десяти темах вас ждут 200 слов и выражений, 100 пар и 12 наград.</p><h3>Одно слово, три ситуации</h3><p>Сравните '+inline('དེབ་མཐུག་པོ')+' «толстая книга», '+inline('མི་ཤ་རྒྱགས་པ')+' «полный человек» и '+inline('ཐག་པ་སྦོམ་པོ')+' «толстая верёвка». Выбор слова зависит от того, что вы описываете.</p><h3>Как слушать</h3><p>Нажмите на динамик у слова или фразы. В игре звучит синтезированная тибетская речь, лхасский вариант. В настройках можно замедлить речь и отключить озвучивание после ответа. Вайли передаёт написание латинскими буквами.</p><div class="wrapbtns">'+btn('dictionary',I('book')+'Словарь','primary')+btn('settings',I('cog')+'Настройки','pill')+'</div>','about')
+ show('Об игре','<h3>Лисья тропа</h3><p>Учите слова парами и сравнивайте рисунки. В десяти темах вас ждут 200 слов и выражений, 100 пар и 12 наград.</p><h3>Одно слово, три ситуации</h3><p>Сравните '+inline('དེབ་མཐུག་པོ')+' «толстая книга», '+inline('མི་ཤ་རྒྱགས་པ')+' «полный человек» и '+inline('ཐག་པ་སྦོམ་པོ')+' «толстая верёвка». Выбор слова зависит от того, что вы описываете.</p><h3>Как слушать</h3><p>Нажмите на динамик у слова или фразы. В игре звучит синтезированная тибетская речь, лхасский вариант. В настройках можно замедлить речь и отключить озвучивание после ответа.</p><h3>Что такое Вайли</h3><p>Это система записи тибетских слов латинскими буквами. Она передаёт написание слова. Включите «Показывать транслитерацию Вайли», чтобы видеть эту запись под тибетским текстом.</p><div class="wrapbtns">'+btn('dictionary',I('book')+'Словарь','primary')+btn('settings',I('cog')+'Настройки','pill')+'</div>','about')
 }
 function emptySet(t){
  const fav=t==='save';
@@ -1195,7 +1210,7 @@ document.addEventListener('input',ev=>{if(ev.target.id==='query'){dictState.q=ev
 document.addEventListener('change',ev=>{
  if(ev.target.id==='dFilter'){dictState.filter=ev.target.value;showWords();return}
  const k=ev.target.dataset.switch;
- if(k){P[k]=ev.target.checked;if(k==='auto'||k==='slow')voicePrefs();if(k==='wy'&&P.wy)R.sawWy=true;persist();prefs();$$('[data-switch="'+k+'"]').forEach(el=>el.checked=P[k])}
+ if(k){P[k]=ev.target.checked;if(k==='auto'||k==='slow')voicePrefs();if(k==='wy'){if(P.wy)R.sawWy=true;if(!modal.open)toast(wylieStatus())}persist();prefs();$$('[data-switch="'+k+'"]').forEach(el=>el.checked=P[k])}
 });
 document.addEventListener('keydown',ev=>{
  if(!modal.open&&ev.key==='Escape'){
@@ -1463,7 +1478,7 @@ function showKeys(){
  book.insertAdjacentHTML('beforebegin','<div class="lessonCover"><div><div class="kicker">Пример · 4 шага</div><h2>Как набрать '+tib('རྒྱུ')+'</h2><p>Нажмите на любой шаг, чтобы увидеть нужную клавишу.</p></div>'+modePic(5)+'</div>');
  book.querySelector('.fullPad').insertAdjacentHTML('beforebegin',lessonPanel());
  book.querySelector('.fullPad').insertAdjacentHTML('afterend',
-   '<div class="penActions demoActions">'+btn('pen-demo',I('review')+'Ещё раз','penHint')+btn('pen-close','К заданию'+I('next'),'primary')+'</div>');
+   '<div class="penActions demoActions">'+btn('pen-demo',I('review')+'Ещё раз','penHint')+btn('pen-close','К заданию','primary')+'</div>');
  book.querySelectorAll('.fullPad button').forEach(el=>el.setAttribute('tabindex','-1'));
  flashLesson(0,true);
  book.querySelector('.keyStep').focus({preventScroll:true});
