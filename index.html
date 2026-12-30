@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru" data-trail="6e0c0590f9"><head>
+<!DOCTYPE html><html lang="ru" data-trail="127a6d6cad"><head>
 <meta name="description" content="Лисья тропа. Игра для изучения тибетских прилагательных. 100 пар слов, пять режимов, иллюстрации и озвучка.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf9f1"><meta name="color-scheme" content="light">
@@ -52,7 +52,7 @@ const opening = (() => {
  const panel = document.getElementById('opening');
  const road = panel.querySelector('.loadRoad'), bar = panel.querySelector('.loadBar');
  const counter = document.getElementById('loadValue'), label = document.getElementById('loadLabel');
- const files = [{"url":"trail-2d5d945749.css","size":787298},{"url":"modes-21e59d2bd9.css","size":367939}];
+ const files = [{"url":"trail-a8a3e0070d.css","size":788612},{"url":"modes-21e59d2bd9.css","size":367939}];
  let shown = -1;
  function progress(n) {
   const count = Math.floor(n);
@@ -113,7 +113,7 @@ const opening = (() => {
    img.src=getComputedStyle(document.documentElement).getPropertyValue('--art').trim().slice(4,-1).replace(/^["']|["']$/g,'');
    const fonts=['700 44px Literata','600 18px Golos','500 28px Tibet'];
    await Promise.all([img.decode?img.decode():Promise.resolve(),...fonts.map(f=>document.fonts?.load(f))]);
-   await ready();
+   await ready(img);
    progress(100);
    panel.classList.add('leaving');
    panel.setAttribute('aria-hidden','true');
@@ -178,6 +178,7 @@ const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll
 const {terms:base,pairs,topics}=BANK;
 const data=Object.fromEntries(base.map(v=>[v.id,v]));
 const path={
+ upToTopic:'M20 19h-6a7 7 0 0 1-7-7V4m-5 5 5-5 5 5',
  speaker:'M3 9h4l5-4v14l-5-4H3zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.3 9.3 0 0 1 0 13',
  silent:'M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6',
  medal:'M8 3H3l6 9M16 3h5l-6 9M8 3l4 7 4-7M18 16a6 6 0 1 1-12 0 6 6 0 1 1 12 0M12 14v4m-2-2h4',
@@ -490,6 +491,7 @@ function prepare(){
  if(id===0&&m===0&&!P.turns[0])R.opts=[2,1,0,3];else R.opts=shuffle(answers);
 }
 function award(id,mark){
+ topicTipVisible=false;
  P.turns[id]=(P.turns[id]||0)+1;
  if(mark==='yes'){add(P.seen,id);P.err=del(P.err,id)}
  else{add(P.err,id);P.seen=del(P.seen,id)}
@@ -504,6 +506,15 @@ function header(){
  btn('settings',I('cog'),'iconbtn','title="Настройки" aria-label="Настройки"');
  const n=base.filter(x=>P.seen.includes(x.id)).length;
  $('#foot').innerHTML=btn('progress',I('graph')+'<span>Без подсказки <b>'+n+' из 200</b></span>','statsLink')+btn('about',I('info')+'Об игре','');
+}
+let topicTipVisible=true;
+function topicTip(){
+ if(!topicTipVisible||R.i>=R.ids.length||R.pick!==null)return '';
+ return '<div class="topicTip">'+btn('topicHelp',I('upToTopic')+'<span>Нажмите на <strong>«'+esc(topicName(R.topic))+'»</strong>, чтобы выбрать другую тему для изучения.</span>','topicLink','aria-haspopup="dialog"')+btn('hideTip',I('close'),'hideTip','aria-label="Закрыть подсказку о выборе темы"')+'</div>';
+}
+function hideTopicTip(){
+ topicTipVisible=false;
+ document.querySelector('.topicTip')?.remove();
 }
 function progress(){
  const done=R.i>=R.ids.length, cur=R.mode===3?R.hit.length:Math.min(R.i+1,R.ids.length);
@@ -701,7 +712,7 @@ function render(up=false){
  hush();prefs();header();
  const done=R.i>=R.ids.length,x=entry(R.ids[R.i]);
  let body=done?summary():R.mode===3?matchBoard():question(x)+(R.pick!==null?feedback(x):options());
- main.innerHTML=progress()+body+toolsRow(done);
+ main.innerHTML=progress()+topicTip()+body+toolsRow(done);
  if(up){window.scrollTo(0,0)}
 }
 function closeDialog(){hush();if(modal.open)modal.close();dialogPage=''}
@@ -737,6 +748,7 @@ function emptySet(t){
 }
 function chooseTopic(t){
  if(!pool(t).length)return emptySet(t);
+ hideTopicTip();
  closeDialog();
  enterTrail();
  if(t===R.topic&&R.i<R.ids.length)return;
@@ -824,19 +836,21 @@ function enterTrail(){
  if(!storageOK)toast('Запоминание прогресса отключено в браузере');
 }
 function trailGuide(){
- show('Как играть','<p>В игре 100 пар слов и выражений. Выберите режим, чтобы начать занятие.</p>'+modeGuide()+'<p>Нажмите на динамик, чтобы послушать слово или фразу. После ошибки или подсказки слово попадёт в раздел «Повторить».</p><p>Чтобы вернуться на стартовый экран, нажмите на лисёнка вверху. Место в раунде сохранится.</p>','instructions')
+ show('Как играть','<p>В игре 100 пар слов и выражений. Выберите режим, чтобы начать занятие.</p>'+modeGuide()+'<p>Нажмите на динамик, чтобы послушать слово или фразу. После ошибки или подсказки слово попадёт в раздел «Повторить».</p><p>Нажмите на название темы над заданием, чтобы выбрать другую тему для изучения.</p><p>Чтобы вернуться на стартовый экран, нажмите на лисёнка вверху. Место в раунде сохранится.</p>','instructions')
 }
-function prepareCover(){
+function prepareCover(art){
  migrateMedals();
  const valid=R&&R.ids.length&&R.ids.every(i=>entry(i));
  const resume=valid&&!!(R.i||R.mode||R.topic||R.marks.length||R.hint||R.pick!==null||P.seen.length||P.err.length||P.save.length||Object.keys(P.turns).length);
  if(valid)render(true);else start(0,0,null,[],false);
  coverText(resume);
  cover.hidden=false;
+ animateReader(art,cover,modal);
 }
 
 const actions={
  home:showCover,enter:enterTrail,pickTopic:topicDialog,how:trailGuide,
+ topicHelp:topicDialog,hideTip:()=>{hideTopicTip();main.querySelector('.topic')?.focus({preventScroll:true})},
  topics:topicDialog,settings,about,progress:progressDialog,awards:hall,x:()=>dialogPage==='zoomPic'?backPic():closeDialog(),backpic:backPic,
  dictionary:()=>dictionary(),
  useSet:()=>{const v=dictState;chooseTopic(v.tab==='pair'?(v.filter==='all'?'all':Number(v.filter)):v.tab)},
@@ -892,6 +906,312 @@ document.addEventListener('keydown',ev=>{
  if(R.pick!==null&&(ev.key==='Enter'||ev.key===' ')&&(ev.target===document.body||ev.target===gameArea||ev.target.closest('[data-do="next"]'))){ev.preventDefault();next();return}
  if(R.pick===null&&/^[1-4]$/.test(ev.key)){ev.preventDefault();selectAnswer(R.opts[+ev.key-1])}
 });
+
+// The book, scarf, flowers and rest of the landscape stay fixed in illustration coordinates.
+function animateReader(art, cover, modal) {
+ const W=2172,H=724,stage=cover.querySelector('.hillside');
+ if(!art || art.naturalWidth!==W || art.naturalHeight!==H || !stage)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const clamp=n=>Math.min(1,Math.max(0,n)), mix=(a,b,u)=>a+(b-a)*u;
+ const smooth=t=>(t=clamp(t),t*t*(3-2*t));
+ const surface=(width,height)=>{
+   const c=document.createElement('canvas');c.width=width;c.height=height;
+   const g=c.getContext('2d',{willReadFrequently:true});
+   if(!g)throw Error('Canvas unavailable');
+   return g
+ };
+ function layer(name,x,y,w,h,scale=1) {
+   const g=surface(w*scale,h*scale), c=g.canvas;
+   c.className=name;
+   c.style.cssText='position:absolute;pointer-events:none;left:'+100*x/W+'%;top:'+100*y/H+'%;width:'+100*w/W+'%;height:'+100*h/H+'%';
+   g.scale(scale,scale);g.translate(-x,-y);
+   return g
+ }
+ // The eyelids travel along each eye socket; the irises remain still under the lids.
+ function eyelids(){
+   const x0=1486,y0=196,w=176,h=100;
+   const eye=layer('fox-blink',x0,y0,w,h,2);
+   const fur=surface(w*2,h*2);
+   fur.scale(2,2);fur.translate(-x0,-y0);
+   const sockets=[
+    {box:[1520,230,25,24],mask:'M1501 229 C1502 209 1527 201 1536 218 Q1543 231 1534 245 Q1523 255 1508 246 Q1499 241 1501 229Z',
+     top:[1501,231,1501,207,1538,198,1538,230],
+     under:[1501,231,1500,255,1538,259,1538,230],
+     shut:[1501,230,1507,240,1524,244,1538,231.5],angle:.34},
+    {box:[1616,264,36,26],mask:'M1587 272 C1594 236 1631 230 1645 257 Q1650 269 1644 276 Q1625 289 1605 282 Q1594 278 1587 272Z',
+     top:[1589,271,1597,233,1638,232,1644,273],
+     under:[1589,271,1600,285,1632,290,1644,273],
+     shut:[1588.5,268,1597,281,1628,283,1645,269.5],angle:.14}
+   ];
+   let seed=7834;
+   const rng=()=>((seed=seed*16807%2147483647)/2147483647);
+   for(const s of sockets){
+     const [x,y,a,b]=s.box;
+     fur.save();
+     const patch=new Path2D(s.mask);
+     const amber=fur.createLinearGradient(x-a,y-b,x+a*.55,y+b);
+     const colors=x<1550?['#ea7b0b','#e7730e','#d55f07','#da6306','#ed7910']:['#ec7b10','#db6109','#d45606','#ca4e03','#dd6806'];
+     colors.forEach((v,i)=>amber.addColorStop(i*.25,v));
+     fur.fillStyle=amber;fur.shadowColor='#d76006';fur.shadowBlur=6;
+     fur.fill(patch);fur.shadowBlur=0;
+     fur.globalCompositeOperation='source-atop';
+     // Tapered russet brush strokes follow the coat around the muzzle.
+     for(let i=0;i<470;i++){
+       let px=x+(rng()*2-1)*a,py=y+(rng()*2-1)*b,dx=3+9*rng();
+       const dy=dx*(s.angle-.22+(py-y)/b*.35+(px-x)/a*.48+(rng()-.5)*.45);
+       fur.beginPath();fur.moveTo(px,py);
+       fur.quadraticCurveTo(px+dx*.5,py+dy*.43-1.6*rng(),px+dx,py+dy);
+       fur.quadraticCurveTo(px+dx*.52,py+dy*.39+1,px,py);
+       fur.fillStyle=rng()>.48?'#ffbf4a':'#853509';
+       fur.globalAlpha=.07+.17*rng();fur.fill()
+     }
+     fur.restore();
+   }
+   function curve(p){eye.moveTo(p[0],p[1]);eye.bezierCurveTo(...p.slice(2))}
+   function line(p,color,width,dy){
+     eye.save();eye.translate(0,dy);eye.lineWidth=width;eye.strokeStyle=color;eye.lineCap='round';
+     eye.beginPath();curve(p);eye.stroke();eye.restore()
+   }
+   function draw(t) {
+     eye.clearRect(x0,y0,w,h);
+     if(t<=.004)return;
+     eye.drawImage(fur.canvas,x0,y0,w,h);
+     for(const s of sockets){
+       const upper=s.top.map((v,i)=>mix(v,s.shut[i],t));
+       const lower=s.under.map((v,i)=>mix(v,s.shut[i],t*t));
+       eye.save();
+       eye.globalCompositeOperation='destination-out';
+       eye.beginPath();curve(upper);
+       eye.lineTo(lower[6],lower[7]);eye.bezierCurveTo(lower[4],lower[5],lower[2],lower[3],lower[0],lower[1]);
+       eye.closePath();eye.fill();eye.restore();
+       line(upper,'rgba(255,178,65,.27)',1.45,-2.8);
+       line(upper,'rgba(117,46,6,.45)',4,0);
+       line(upper,'#52240f',1.85,0);
+       const edge=upper.slice();
+       edge[3]+=3.4;edge[5]+=3.5;
+       eye.beginPath();curve(upper);eye.bezierCurveTo(edge[4],edge[5],edge[2],edge[3],edge[0],edge[1]);
+       eye.fillStyle='#2e190e';eye.fill();
+     }
+   }
+   return {canvas:eye.canvas,draw};
+ }
+
+ function brushTail(){
+   const ox=1756,oy=273,w=416,h=400;
+   const out=layer('fox-tail',ox,oy,w,h);
+   
+   const rear=surface(w,h),front=surface(w,h);
+   rear.translate(-ox,-oy);front.translate(-ox,-oy);
+   // Trace the long and short guard hairs at the edges of the original plume.
+   const shape=new Path2D(`M1770 605 L1782 557 L1799.8 481
+    Q1803 474 1805 463 L1803.6 475 Q1805 460 1809 452 L1808 465
+    Q1811 443 1818 430 L1816 449 Q1822 423 1832 411 L1829 421
+    Q1841 398 1849 391 L1845 403 Q1851 388 1862 375 L1856 392
+    Q1871 367 1883 360 L1878 368 Q1897 351 1905 347 L1899 356
+    Q1914 343 1934 336 L1928 342 Q1947 331 1956 330 L1951 337
+    Q1973 330 1998 329 L1981 335 Q2007 332 2027 332 L2013 337
+    Q2051 338 2070 351 L2060 349 Q2086 359 2095.4 378.3
+    L2084 373.4 L2089.5 378.6 Q2077 375 2066 380 L2072 377
+    Q2054 380 2044 402 L2047 396 Q2039 411 2037 430 L2041 419
+    Q2037 437 2039 457.5 L2037 452 Q2039 478 2030 514 L2036 501
+    C2032 521 2022 537 2017 542 L2024 532 Q2018 554 1999 577 L2009 567
+    Q1994 591 1973 605 L1980 598 Q1950 621 1924 628 L1931 624
+    Q1903 642 1874 644 L1886 640 Q1855 648 1838 642 L1794 622 Z`);
+   // Restore the foreground separately, including the two blue flowers and the sleeve.
+   const sleeve=new Path2D(`M1756 274 H2172 V288 L2122 323 L2097 322 L2067 325
+     Q2050 321 2040 313 L2017 316 Q1984 323 1948 305 Q1888 302 1850 340
+     Q1812 399 1756 393 Z M1756 420 C1770 444 1786 466 1802 489
+     Q1814 508 1819 521 Q1823 539 1819 550 Q1812 585 1772 595
+     Q1805 625 1821 631 L1842 647 L1838 672 H1756 Z`);
+   const flowers=new Path2D(`M1844 671 Q1848 649 1862 624 L1851 657 L1880 667 L1882 657
+     Q1881 651 1885 643 Q1896 648 1899 661 Q1904 643 1916 632 L1904 654
+     Q1926 651 1941 642 L1952 638 Q1949 627 1935 617 Q1945 612 1957 618
+     Q1958 609 1967 600 Q1977 611 1976 620 Q1985 613 2000 614 L1989 626 L2001 633
+     L1992 661 L1958 674 L1852 674 Z`);
+   for(const mask of [sleeve,flowers]){
+     front.save();front.clip(mask);front.drawImage(art,0,0);front.restore()
+   }
+   const petals=front.getImageData(0,0,w,h);
+   for(let j=592-oy;j<646-oy;j++)for(let i=1920-ox;i<1980-ox;i++){
+     const k=(j*w+i)*4,p=petals.data;
+     if(p[k]>p[k+1]*1.18&&p[k]>p[k+2]*1.32 && (j+oy<622||i+ox<1950))p[k+3]=0;
+   }
+   front.putImageData(petals,0,0);
+   const still=surface(w,h);
+   still.shadowColor='rgba(55,23,6,.47)';still.shadowBlur=6;still.shadowOffsetX=2;
+   still.drawImage(front.canvas,0,0);
+   // Restrict the shadow to the cuff and petals. The scarf sits at a distance.
+   still.clearRect(0,0,w,145);
+   // The hidden part of the foothill is painted once. The ridge, grass and sunlight stay
+   // in world space while the tail lifts. The rest of the canvas is transparent.
+   const plate=surface(w,h);
+   // Layer the receding ridge and meadow. Reuse the grain of the distant mountains
+   // so the slender band visible at the top of a swish has the same brush scale.
+   const mountain=surface(148,90);
+   mountain.drawImage(art,1120,270,148,90,0,0,148,90);
+   const texel=mountain.getImageData(0,0,148,90).data;
+   const pixels=plate.createImageData(w,h);
+   let seed=943;
+   const rng=()=>((seed=seed*16807%2147483647)/2147483647);
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+     const x=ox+i,y=oy+j,ofs=4*(j*w+i);
+     const grainIndex=4*((j%90)*148+i%148);
+     const ridgeY=421-(x-1800)*.255 + 3*Math.sin(i/15)+2*Math.sin(i/8);
+     const warm=smooth((y-ridgeY+7)/15),shade=smooth((y-450)/175);
+     const back=smooth((x-1807)/290);
+     const n=(texel[grainIndex+1]-145)*.24+(rng()-.5)*16+3*Math.sin(i/4+j/5);
+     const light=7*Math.sin(i/32)+n;
+     pixels.data[ofs]=mix(mix(108+light,203-66*back+light,warm),70+n,shade);
+     pixels.data[ofs+1]=mix(mix(150+light,193-54*back+light,warm),86+n,shade);
+     pixels.data[ofs+2]=mix(mix(151-14*back+light,142-49*back+light,warm),35+n,shade);
+     pixels.data[ofs+3]=255;
+   }
+   plate.putImageData(pixels,0,0);
+   for(let j=0;j<3900;j++){
+     const x=rng()*w,y=rng()*h,grass=y>206;
+     let d=1+rng()*(grass?28:6),bend=(grass?.55:1)*d;
+     plate.fillStyle=rng()>.49?(grass?'#edb83d':'#fff1c8'):(grass?'#284d18':'#2e5045');
+     plate.globalAlpha=grass?.075+rng()*.24:.035+rng()*.06;
+     plate.beginPath();plate.moveTo(x,y);plate.quadraticCurveTo(x+bend*.23,y-d*.64,x+bend,y-d);
+     plate.lineTo(x+rng()*4,y+1);plate.closePath();plate.fill()
+   }
+   rear.fillStyle='#000';rear.strokeStyle='#000';rear.lineWidth=12;rear.lineJoin='round';
+   rear.shadowColor='#000';rear.shadowBlur=4;
+   rear.fill(shape);rear.stroke(shape);rear.shadowBlur=0;
+   rear.globalCompositeOperation='source-in';rear.drawImage(plate.canvas,ox,oy);
+   rear.globalCompositeOperation='source-over';
+   const coat=surface(w,h);
+   coat.translate(-ox,-oy);coat.clip(shape);coat.drawImage(art,0,0);
+   // Continue the dark undercoat beneath the cuff and petals. They are never
+   // baked into the animated fur, including when a joint turns toward the reader.
+   const buried=new Path2D(`M1757 452 L1797 478 Q1834 521 1823 551 Q1816 585 1774 598 L1833 644 L1775 643 Z`);
+   coat.save();coat.clip(buried);coat.drawImage(art,-25,0);
+   coat.fillStyle='rgba(62,16,6,.24)';coat.fillRect(1760,464,67,180);coat.restore();
+   coat.save();
+   const underBell=new Path2D('M1926 615 Q1945 609 1955 613 Q1959 603 1967 593 L1977 601 L1950 639 L1925 642Z');
+   coat.clip(underBell);coat.drawImage(art,16,23);coat.restore();
+   coat.save();coat.clip(flowers);coat.drawImage(art,18,24);coat.restore();
+   // Tuck the lower coat into the grass and behind the blue bell at the right.
+   const ground=new Path2D('M1886 637 Q1926 627 1958 609 L1968 595 L1975 604 L1963 615 L1932 634 L1901 644 Z');
+   rear.save();rear.clip(ground);rear.drawImage(plate.canvas,ox,oy);rear.restore();
+   const tex=coat.getImageData(0,0,w,h).data;
+   const render=surface(w,h), frame=render.createImageData(w,h), buf=frame.data;
+   // Orthographic skinning of a volume around the spine. The projection of the coat in
+   // the rest pose is the texture coordinate. Midline strands have the greatest depth.
+   const points=[],faces=[],cols=w/8+1,rows=h/8+1;
+   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+     const x=ox+i*8,y=oy+j*8,dx=x-1784,dy=597-y;
+     const s=.62*dx+.79*dy;
+     const a=smooth((s-8)/126),b=smooth((s-133)/168),c=smooth((x-1930+(406-y)*.34)/123);
+     const radius=112*(1-smooth((s-245)/132)) + 8;
+     const side=.79*dx-.62*dy-20-64*smooth((s-256)/105);
+     const depth=Math.sqrt(Math.max(0,radius*radius-side*side));
+     points.push({x,y,u:i*8,v:j*8,a,b,c,depth,px:0,py:0});
+     if(i&&j){
+       const k=points.length-1,idx=((j-1)*8*w+(i-1)*8)*4;
+       let hit=false;
+       for(let v=-1;v<10&&!hit;v++)for(let u=-1;u<10;u++)if(tex[idx+4*(v*w+u)+3]){hit=true;break}
+       if(hit){
+         faces.push([points[k-cols-1],points[k-cols],points[k]]);
+         faces.push([points[k-cols-1],points[k],points[k-1]])
+       }
+     }
+   }
+   // Rasterize textured triangles with bilinear sampling. Adjacent triangles share the
+   // same destination pixels, so there are no translucent cracks along a joint.
+   function triangle(A,B,C){
+     const x=A.px,y=A.py, bx=B.px-x,by=B.py-y,cx=C.px-x,cy=C.py-y,det=bx*cy-cx*by;
+     if(det<=.001)return;
+     const l=Math.max(0,Math.floor(Math.min(x,B.px,C.px))),r=Math.min(w,Math.ceil(Math.max(x,B.px,C.px)));
+     const t=Math.max(0,Math.floor(Math.min(y,B.py,C.py))),bt=Math.min(h,Math.ceil(Math.max(y,B.py,C.py)));
+     const ds=cy/det,dt=-by/det,dU=B.u-A.u,dV=B.v-A.v,eU=C.u-A.u,eV=C.v-A.v;
+     for(let j=t;j<bt;j++){
+       const py=j+.5-y;
+       let s=(l+.5-x)*ds-py*cx/det,k=(l+.5-x)*dt+py*bx/det;
+       for(let i=l;i<r;i++,s+=ds,k+=dt){
+         if(s<-.00001||k<-.00001||s+k>1.00001)continue;
+         const u=A.u+s*dU+k*eU-.5,v=A.v+s*dV+k*eV-.5;
+         const ix=u|0,iy=v|0,fx=u-ix,fy=v-iy;
+         const f=4*(iy*w+ix),g=f+w*4,o=4*(j*w+i);
+         const w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
+         const a0=tex[f+3]*w0,a1=tex[f+7]*w1,a2=tex[g+3]*w2,a3=tex[g+7]*w3,alpha=a0+a1+a2+a3;
+         if(alpha<1)continue;
+         buf[o]=(tex[f]*a0+tex[f+4]*a1+tex[g]*a2+tex[g+4]*a3)/alpha;
+         buf[o+1]=(tex[f+1]*a0+tex[f+5]*a1+tex[g+1]*a2+tex[g+5]*a3)/alpha;
+         buf[o+2]=(tex[f+2]*a0+tex[f+6]*a1+tex[g+2]*a2+tex[g+6]*a3)/alpha;
+         buf[o+3]=alpha;
+       }
+     }
+   }
+   function draw(time){
+     const sin=Math.sin,cos=Math.cos;
+     const phase=time*1.93+.26*sin(time*1.21)-.77,secondary=sin(phase*2.15+.18);
+     const root=.014+.052*sin(phase)+.008*secondary;
+     const middle=.009+.061*sin(phase-.61)+.013*sin(phase*2-.5);
+     const tip=.147*sin(phase-1.13)+.046*sin(phase*2-1.97);
+     const yaw=.092*sin(phase-.98)+.018*secondary;
+     for(const p of points){
+       const angleA=root*p.a,angleB=middle*p.b,angleC=tip*p.c;
+       const spin=yaw*p.a;
+       const X=(p.x-1980)*cos(angleC)-(p.y-387)*sin(angleC)+1980;
+       const Y=(p.x-1980)*sin(angleC)+(p.y-387)*cos(angleC)+387;
+       const X2=(X-1896)*cos(angleB)-(Y-498)*sin(angleB)+1896;
+       const Y2=(X-1896)*sin(angleB)+(Y-498)*cos(angleB)+498;
+       const tx=(X2-1784)*cos(angleA)-(Y2-597)*sin(angleA);
+       p.px=1784-ox+tx*cos(spin)+p.depth*sin(spin);
+       p.py=597-oy+(X2-1784)*sin(angleA)+(Y2-597)*cos(angleA);
+     }
+     buf.fill(0);
+     for(const f of faces)triangle(f[0],f[1],f[2]);
+     render.putImageData(frame,0,0);
+     out.clearRect(ox,oy,w,h);
+     out.drawImage(rear.canvas,ox,oy);
+     out.drawImage(render.canvas,ox,oy);
+     out.globalCompositeOperation='source-atop';
+     out.drawImage(front.canvas,0,0,w,145,ox,oy,w,145);
+     out.drawImage(still.canvas,ox,oy);
+     out.globalCompositeOperation='source-over';
+   }
+   return {canvas:out.canvas,draw};
+ }
+ let eyes,tail,start=0,last=-100,frame=0,lastEye=-1;
+ const pulse=(t,at)=>t<at||t>=at+.295?0:t<at+.098?smooth((t-at)/.098):1-smooth((t-at-.146)/.149);
+ function tick(now){
+   if(!start)start=now;
+   const t=(now-start)*.001,b=t%15.8;
+   const amount=Math.max(pulse(b,1.32),pulse(b,5.18),pulse(b,8.48),pulse(b,8.92),pulse(b,13.13));
+   if(lastEye!==amount){eyes.draw(amount);lastEye=amount}
+   if(now-last>30){tail.draw(t);last=now}
+   frame=requestAnimationFrame(tick)
+ }
+ function update(){
+   const active=!document.hidden&&!cover.hidden&&!modal.open&&!reduce.matches;
+   if(!active){
+     cancelAnimationFrame(frame);frame=0;
+     if(eyes){eyes.canvas.hidden=tail.canvas.hidden=reduce.matches}
+     return;
+   }
+   if(frame)return;
+   try{
+     if(!eyes){
+       eyes=eyelids();tail=brushTail();
+       stage.append(tail.canvas,eyes.canvas);
+     }
+     eyes.canvas.hidden=tail.canvas.hidden=false;
+     start=0;lastEye=-1;last=-100;
+     frame=requestAnimationFrame(tick)
+   }catch(err){
+     eyes?.canvas.remove();tail?.canvas.remove();
+     console.warn('Static cover',err)
+   }
+ }
+ const observer=new MutationObserver(update);
+ observer.observe(cover,{attributes:true,attributeFilter:['hidden']});
+ observer.observe(modal,{attributes:true,attributeFilter:['open']});
+ document.addEventListener('visibilitychange',update);
+ reduce.addEventListener?.('change',update);
+ update();
+}
 
 const mediaFiles=["cards-00-a808db1c55.json","cards-01-fa468e0f71.json","cards-02-01b454de9f.json","cards-03-2b118383f1.json","cards-04-d2a85d984f.json","cards-05-cac3117925.json","cards-06-9ee568c9d0.json","cards-07-bb482a830e.json","cards-08-8d5d860b50.json","cards-09-dc87c3da71.json","cards-10-dc9063eea7.json","cards-11-f486efc93e.json","cards-12-f9f76d8997.json","cards-13-e906be880f.json","cards-14-e9c58924e3.json","cards-15-6e7cb7d5d2.json","cards-16-09a2fa8de1.json","cards-17-21a23de2ac.json","cards-18-8b141911b9.json","cards-19-f1d1033d03.json","cards-20-2dca4d716d.json","cards-21-2f2f35f06d.json","cards-22-161ffe4a7a.json"];
 const downloads=new Map(), readyPacks=new Set();
